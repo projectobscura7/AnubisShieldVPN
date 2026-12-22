@@ -220,7 +220,7 @@ jobs:
 
       - name: Extract metadata for API
         id: meta-api
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@v6
         with:
           images: ghcr.io/${{ github.repository }}/api
           tags: |
@@ -241,7 +241,7 @@ jobs:
 
       - name: Extract metadata for Control Plane
         id: meta-cp
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@v6
         with:
           images: ghcr.io/${{ github.repository }}/control-plane
           tags: |
@@ -262,7 +262,7 @@ jobs:
 
       - name: Extract metadata for Landing
         id: meta-landing
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@v6
         with:
           images: ghcr.io/${{ github.repository }}/landing
           tags: |
