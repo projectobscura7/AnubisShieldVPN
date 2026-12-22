@@ -32,6 +32,7 @@ from app.routers.status import router as status_router
 from app.routers.support import admin_router as support_admin_router
 from app.routers.support import user_router as support_user_router
 from app.routers.telemetry import router as telemetry_router
+from app.telemetry import telemetry_lifespan, instrument_app
 
 logger = logging.getLogger("anubis.api")
 
@@ -63,7 +64,7 @@ def _docs_are_enabled() -> bool:
 
 
 @asynccontextmanager
-async def lifespan(_: FastAPI):
+async def lifespan(app: FastAPI):
     validate_security_settings()
     async with engine.begin() as conn:
         if settings.database_url.startswith("sqlite"):
@@ -71,7 +72,10 @@ async def lifespan(_: FastAPI):
         if settings.auto_create_schema:
             await conn.run_sync(Base.metadata.create_all)
         await _ensure_legacy_sqlite_migrations(conn)
-    yield
+
+    # Setup telemetry
+    async with telemetry_lifespan(app):
+        yield
 
 
 async def _ensure_legacy_sqlite_migrations(conn) -> None:

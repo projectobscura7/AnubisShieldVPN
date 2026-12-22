@@ -1,0 +1,58 @@
+# CodeQL configuration for AnubisShield VPN
+# Specifies which queries to run and which paths to analyze
+
+name: "AnubisShield VPN CodeQL Config"
+
+# Disable default queries and use custom suite
+disable-default-queries: false
+
+# Additional query suites to run
+queries:
+  - uses: security-and-quality
+  - uses: security-extended
+
+# Paths to include in analysis
+paths:
+  - "backend/api/app"
+  - "backend/control-plane/app"
+  - "backend/shared"
+  - "apps/landing"
+  - "apps/mobile/lib"
+
+# Paths to exclude
+paths-ignore:
+  - "**/tests/**"
+  - "**/migrations/**"
+  - "**/__pycache__/**"
+  - "**/migrations/**"
+  - "**/node_modules/**"
+  - "**/venv/**"
+  - "**/.venv/**"
+  - "apps/mobile/android/**"
+  - "apps/mobile/ios/**"
+  - "apps/mobile/windows/**"
+
+# Custom queries
+queries:
+  # Python security queries
+  - uses: ./codeql/queries/python/security
+  # Custom queries for VPN-specific patterns
+  - uses: ./codeql/queries/custom/vpn-patterns
+
+# Path filters for specific languages
+paths:
+  - "**.py"
+  - "**.js"
+  - "**.ts"
+  - "**.dart"
+
+# Severity thresholds
+severity-thresholds:
+  error: 7.0
+  warning: 4.0
+  note: 0.1
+
+# Alert thresholds
+alerts:
+  max-alerts: 100
+  max-results-per-query: 1000

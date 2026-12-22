@@ -1,0 +1,131 @@
+# Dependabot configuration for AnubisShield VPN
+# Automated dependency updates
+
+version: 2
+updates:
+  # Python dependencies (API)
+  - package-ecosystem: "pip"
+    directory: "/backend/api"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "02:00"
+      timezone: "UTC"
+    labels:
+      - "dependencies"
+      - "python"
+      - "api"
+    commit-message:
+      prefix: "[api] "
+      prefix-development: "[api] [dev] "
+    groups:
+      opentelemetry:
+        patterns:
+          - "opentelemetry*"
+      fastapi:
+        patterns:
+          - "fastapi"
+          - "starlette"
+          - "uvicorn"
+      security:
+        patterns:
+          - "cryptography"
+          - "pyjwt"
+          - "pydantic"
+      testing:
+        patterns:
+          - "pytest*"
+    allow:
+      - dependency-type: "direct"
+      - dependency-type: "indirect"
+    ignore:
+      # Pin major versions for stability
+      - dependency-name: "pydantic"
+        versions: [">= 3.0.0"]
+      - dependency-name: "fastapi"
+        versions: [">= 1.0.0"]
+      - dependency-name: "sqlalchemy"
+        versions: [">= 3.0.0"]
+
+  # Python dependencies (Control Plane)
+  - package-ecosystem: "pip"
+    directory: "/backend/control-plane"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "02:30"
+      timezone: "UTC"
+    labels:
+      - "dependencies"
+      - "python"
+      - "control-plane"
+    commit-message:
+      prefix: "[cp] "
+      prefix-development: "[cp] [dev] "
+    groups:
+      opentelemetry:
+        patterns:
+          - "opentelemetry*"
+      security:
+        patterns:
+          - "cryptography"
+          - "pyjwt"
+          - "pydantic"
+    allow:
+      - dependency-type: "direct"
+      - dependency-type: "indirect"
+
+  # Python dependencies (Shared)
+  - package-ecosystem: "pip"
+    directory: "/backend/shared"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "03:00"
+      timezone: "UTC"
+    labels:
+      - "dependencies"
+      - "python"
+      - "shared"
+    commit-message:
+      prefix: "[shared] "
+
+  # Docker dependencies
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "04:00"
+      timezone: "UTC"
+    labels:
+      - "dependencies"
+      - "docker"
+    commit-message:
+      prefix: "[docker] "
+
+  # GitHub Actions
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "05:00"
+      timezone: "UTC"
+    labels:
+      - "dependencies"
+      - "github-actions"
+    commit-message:
+      prefix: "[actions] "
+
+  # Git submodules (if any)
+  - package-ecosystem: "gitsubmodule"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "UTC"
+    labels:
+      - "dependencies"
+      - "submodule"

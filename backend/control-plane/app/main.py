@@ -26,6 +26,7 @@ from app.routers.health import router as health_router
 from app.routers.nodes import router as nodes_router
 from app.routers.support_queue import router as support_queue_router
 from app.routers.telemetry import router as telemetry_router
+from app.telemetry import telemetry_lifespan
 
 logger = logging.getLogger("anubis.control_plane")
 
@@ -49,7 +50,7 @@ if not logging.getLogger().handlers:
 
 
 @asynccontextmanager
-async def lifespan(_: FastAPI):
+async def lifespan(app: FastAPI):
     async with engine.begin() as conn:
         if settings.database_url.startswith("sqlite"):
             await conn.execute(text("PRAGMA foreign_keys=ON"))
@@ -73,7 +74,10 @@ async def lifespan(_: FastAPI):
                 ]
             )
             await session.commit()
-    yield
+
+    # Setup telemetry
+    async with telemetry_lifespan(app):
+        yield
 
 
 app = FastAPI(

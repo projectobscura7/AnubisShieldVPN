@@ -1,0 +1,59 @@
+# Dependency Review Configuration for AnubisShield VPN
+# Configures which dependency changes are allowed/blocked in PRs
+
+# Severity thresholds for blocking PRs
+severity-threshold: "moderate"
+
+# Allow specific vulnerabilities (with justification)
+allow-list:
+  # Example: Allow specific CVE with justification
+  # - cve: "CVE-2023-XXXXX"
+  #   reason: "Fixed in downstream dependency, waiting for upstream release"
+  #   expires: "2024-12-31"
+
+# Block list - always fail on these
+block-list:
+  # Critical vulnerabilities that should never be merged
+  - severity: "critical"
+  - severity: "high"
+    # Except for these packages (with justification)
+    except:
+      - package: "pydantic"
+        reason: "Waiting for upstream fix, mitigation in place"
+
+# License policies
+licenses:
+  allow:
+    - "MIT"
+    - "Apache-2.0"
+    - "BSD-2-Clause"
+    - "BSD-3-Clause"
+    - "ISC"
+    - "Python-2.0"
+    - "MPL-2.0"
+  deny:
+    - "GPL-2.0"
+    - "GPL-3.0"
+    - "AGPL-3.0"
+    - "SSPL-1.0"
+    - "Commons-Clause-1.0"
+    - "BSL-1.0"
+    - "Proprietary"
+
+# Package policy
+package-policies:
+  # Pin major versions for core dependencies
+  - pattern: "fastapi"
+    allow: "^0.115"
+  - pattern: "pydantic"
+    allow: "^2"
+  - pattern: "sqlalchemy"
+    allow: "^2.0"
+  - pattern: "pydantic-core"
+    allow: "^2"
+
+# Scope exclusions
+scope-exclusions:
+  - "devDependencies"
+  - "peerDependencies"
+  - "optionalDependencies"

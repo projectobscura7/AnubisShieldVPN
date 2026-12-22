@@ -366,3 +366,21 @@ class SupportTicket(Base):
     )
 
     user: Mapped[User] = relationship(back_populates="support_tickets")
+
+
+class StripeWebhookEvent(Base):
+    """Stripe webhook event for idempotency."""
+    __tablename__ = "stripe_webhook_events"
+    __table_args__ = (
+        Index("ix_stripe_webhook_events_stripe_id", "stripe_event_id", unique=True),
+        Index("ix_stripe_webhook_events_type", "event_type"),
+        Index("ix_stripe_webhook_events_processed", "processed"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    stripe_event_id: Mapped[str] = mapped_column(String(255), unique=True, index=True)
+    event_type: Mapped[str] = mapped_column(String(128), index=True)
+    payload: Mapped[str] = mapped_column(Text)  # JSON
+    processed: Mapped[bool] = mapped_column(default=False, index=True)
+    processed_at: Mapped[int | None] = mapped_column(Integer, nullable=True)  # Unix timestamp
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
