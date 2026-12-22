@@ -1,0 +1,662 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#04100d" />
+    <meta name="description" content="AnubisShield VPN — Redefining digital privacy with end-to-end encryption, IP masking, MAC randomization, and one-click protection for every device." />
+    <title>AnubisShield VPN — Privacy Redefined</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <!-- Animated network canvas background -->
+    <canvas id="net-canvas" aria-hidden="true"></canvas>
+
+    <!-- Custom cursor glow -->
+    <div class="cursor-glow" id="cursor-glow" aria-hidden="true"></div>
+
+    <!-- Scroll progress bar -->
+    <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+    <!-- ======= NAVIGATION ======= -->
+    <header class="nav-wrapper" id="nav-wrapper">
+      <nav class="nav-inner">
+        <a class="nav-brand" href="#top" aria-label="AnubisShield VPN home">
+          <svg class="nav-logo-svg" width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="lg-shield" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#f5c842"/>
+                <stop offset="100%" stop-color="#b8922e"/>
+              </linearGradient>
+            </defs>
+            <path d="M18 2L3 8v11c0 8 6 14.5 15 16 9-1.5 15-8 15-16V8L18 2z" fill="url(#lg-shield)" fill-opacity="0.15" stroke="url(#lg-shield)" stroke-width="1.5"/>
+            <path d="M18 8l-8 3.2V17c0 4 3 7 8 8 5-1 8-4 8-8v-5.8L18 8z" fill="url(#lg-shield)" fill-opacity="0.35"/>
+            <text x="18" y="20.5" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="8.5" fill="#f5c842">A</text>
+          </svg>
+          <span class="nav-brand-name">AnubisShield<span class="nav-brand-vpn"> VPN</span></span>
+        </a>
+
+        <ul class="nav-links" role="list">
+          <li><a href="#features" class="nav-link">Features</a></li>
+          <li><a href="#network" class="nav-link">Network</a></li>
+          <li><a href="#pricing" class="nav-link">Pricing</a></li>
+          <li><a href="#privacy" class="nav-link">Privacy</a></li>
+          <li><a href="#faq" class="nav-link">FAQ</a></li>
+        </ul>
+
+        <div class="nav-end">
+          <a class="btn btn-sm btn-accent" href="#download" data-analytics="nav-cta">Get the App</a>
+          <button class="hamburger" id="hamburger" aria-label="Toggle navigation" aria-expanded="false">
+            <span></span><span></span><span></span>
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Mobile drawer -->
+    <div class="mobile-nav" id="mobile-nav" aria-hidden="true">
+      <ul role="list">
+        <li><a href="#features">Features</a></li>
+        <li><a href="#network">Network</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+        <li><a href="#privacy">Privacy</a></li>
+        <li><a href="#faq">FAQ</a></li>
+        <li><a href="#support">Support</a></li>
+        <li><a href="#download" class="btn btn-accent" style="display:inline-flex;margin-top:.5rem">Get the App</a></li>
+      </ul>
+    </div>
+
+    <div class="page-shell">
+      <!-- ======= HERO ======= -->
+      <main id="top">
+        <section class="hero-section">
+          <div class="hero-inner">
+            <div class="hero-copy">
+              <div class="hero-badge">
+                <span class="badge-pulse"></span>
+                <span>Wave 1 Beta — Now Live</span>
+              </div>
+
+              <h1 class="hero-h1">
+                <span class="hero-line">Your Digital Life,</span>
+                <span class="hero-line hero-accent" id="typewriter-target">Shielded.</span>
+              </h1>
+
+              <p class="hero-sub">
+                Redefining digital privacy. End-to-end encryption, IP masking, and MAC randomization — eliminating every possible leak. One click transforms any device into a secure, anonymous, and encrypted environment.
+              </p>
+
+              <div class="hero-actions" id="download">
+                <a class="btn btn-accent btn-lg" data-analytics="download-android"
+                  href="https://play.google.com/store/apps/details?id=com.anubisshield.vpn&utm_source=landing&utm_medium=website&utm_campaign=wave1_beta"
+                  target="_blank" rel="noreferrer">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 1.5a.5.5 0 01.74-.44l17 10a.5.5 0 010 .88l-17 10A.5.5 0 013 21.5V1.5z"/></svg>
+                  Download for Android
+                </a>
+                <a class="btn btn-outline btn-lg" data-analytics="join-ios-testflight"
+                  href="https://testflight.apple.com/" target="_blank" rel="noreferrer">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+                  Join iOS TestFlight
+                </a>
+              </div>
+
+              <div class="trust-row">
+                <div class="trust-item">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                  Zero-Logs
+                </div>
+                <div class="trust-item">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+                  AES-256
+                </div>
+                <div class="trust-item">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  MAC Shield
+                </div>
+                <div class="trust-item">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                  99%+ Uptime
+                </div>
+              </div>
+            </div>
+
+            <div class="hero-visual">
+              <div class="shield-orbit-wrap">
+                <div class="shield-orbit">
+                  <div class="orbit-ring r1"></div>
+                  <div class="orbit-ring r2"></div>
+                  <div class="orbit-ring r3"></div>
+                  <div class="shield-glow-bg"></div>
+                  <svg class="shield-big-svg" viewBox="0 0 160 185" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="shBig" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#f5c842"/>
+                        <stop offset="100%" stop-color="#b8922e"/>
+                      </linearGradient>
+                      <filter id="shGlow" x="-30%" y="-30%" width="160%" height="160%">
+                        <feGaussianBlur stdDeviation="5" result="blur"/>
+                        <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                      </filter>
+                    </defs>
+                    <path d="M80 8L12 32v52c0 38 26 68 68 80 42-12 68-42 68-80V32L80 8z" fill="url(#shBig)" fill-opacity="0.1" stroke="url(#shBig)" stroke-width="2" filter="url(#shGlow)"/>
+                    <path d="M80 28L36 46v34c0 24 16 43 44 50 28-7 44-26 44-50V46L80 28z" fill="url(#shBig)" fill-opacity="0.2"/>
+                    <text x="80" y="97" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="38" fill="#f5c842" filter="url(#shGlow)">A</text>
+                  </svg>
+                  <details class="orbit-feature chip-tl">
+                    <summary class="orbit-chip">WireGuard</summary>
+                    <p class="orbit-feature-popover">Modern VPN tunneling designed for fast, secure connections.</p>
+                  </details>
+                  <details class="orbit-feature chip-tr">
+                    <summary class="orbit-chip">AES-256</summary>
+                    <p class="orbit-feature-popover">Encryption helps protect traffic between your device and VPN server.</p>
+                  </details>
+                  <details class="orbit-feature chip-left">
+                    <summary class="orbit-chip">DNS Shield</summary>
+                    <p class="orbit-feature-popover">Helps keep DNS requests on the protected connection.</p>
+                  </details>
+                  <details class="orbit-feature chip-right">
+                    <summary class="orbit-chip">Kill Switch</summary>
+                    <p class="orbit-feature-popover">Blocks network traffic if the VPN tunnel drops.</p>
+                  </details>
+                  <details class="orbit-feature chip-bl">
+                    <summary class="orbit-chip">Zero Logs</summary>
+                    <p class="orbit-feature-popover">Privacy-focused service design that avoids storing browsing activity.</p>
+                  </details>
+                  <details class="orbit-feature chip-br">
+                    <summary class="orbit-chip">Live Regions</summary>
+                    <p class="orbit-feature-popover">Explore available VPN regions in the live network below.</p>
+                  </details>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ======= LIVE STATS BAR ======= -->
+        <div class="stats-bar" aria-live="polite">
+          <div class="stats-inner">
+            <div class="stat-cell">
+              <span class="stat-num" id="stat-regions">—</span>
+              <span class="stat-lbl">Regions Online</span>
+            </div>
+            <div class="stat-div"></div>
+            <div class="stat-cell">
+              <span class="stat-num" id="stat-nodes">—</span>
+              <span class="stat-lbl">Healthy Nodes</span>
+            </div>
+            <div class="stat-div"></div>
+            <div class="stat-cell">
+              <span class="stat-num" id="stat-sessions">—</span>
+              <span class="stat-lbl">Active Tunnels</span>
+            </div>
+            <div class="stat-div"></div>
+            <div class="stat-cell">
+              <span class="stat-num" id="stat-latency">—</span>
+              <span class="stat-lbl">API Latency</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ======= FEATURES ======= -->
+        <section id="features" class="page-section">
+          <div class="section-inner">
+            <header class="section-header reveal">
+              <span class="eyebrow">Why AnubisShield</span>
+              <h2>Built for privacy. Engineered for performance.</h2>
+              <p>Every feature exists to make your connection faster, safer, and more transparent.</p>
+            </header>
+
+            <div class="features-grid">
+              <article class="feat-card reveal">
+                <div class="feat-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                </div>
+                <h3>WireGuard Protocol</h3>
+                <p>Next-gen tunneling. Faster, leaner, and cryptographically stronger than OpenVPN or IPSec — with a smaller attack surface.</p>
+                <div class="feat-stats">
+                  <div><span class="feat-stat-val">UDP</span><span class="feat-stat-lbl">Transport</span></div>
+                  <div><span class="feat-stat-val">4ms</span><span class="feat-stat-lbl">Handshake</span></div>
+                </div>
+              </article>
+
+              <article class="feat-card reveal">
+                <div class="feat-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+                </div>
+                <h3>Zero-Logs Architecture</h3>
+                <p>No browsing content, DNS queries, or connection logs. Your traffic leaves absolutely no trace in our systems.</p>
+                <div class="feat-stats">
+                  <div><span class="feat-stat-val">0</span><span class="feat-stat-lbl">Logs Stored</span></div>
+                  <div><span class="feat-stat-val">GDPR</span><span class="feat-stat-lbl">Compliant</span></div>
+                </div>
+              </article>
+
+              <article class="feat-card reveal">
+                <div class="feat-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/></svg>
+                </div>
+                <h3>Every Device, One Click</h3>
+                <p>Engineered for real-world usage across mobile and desktop — handles network switches, reconnects, and spotty connections without dropping your tunnel.</p>
+                <div class="feat-stats">
+                  <div><span class="feat-stat-val">All</span><span class="feat-stat-lbl">Platforms</span></div>
+                  <div><span class="feat-stat-val">1-Click</span><span class="feat-stat-lbl">Connect</span></div>
+                </div>
+              </article>
+
+              <article class="feat-card reveal">
+                <div class="feat-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M13 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V9z"/><polyline points="13 2 13 9 20 9"/></svg>
+                </div>
+                <h3>DNS Leak Protection</h3>
+                <p>All DNS queries run through our encrypted stack. No leaks to your ISP — ever. Verified on every single connection.</p>
+                <div class="feat-stats">
+                  <div><span class="feat-stat-val">100%</span><span class="feat-stat-lbl">Leak-Proof</span></div>
+                  <div><span class="feat-stat-val">DoH/DoT</span><span class="feat-stat-lbl">Protocol</span></div>
+                </div>
+              </article>
+
+              <article class="feat-card reveal">
+                <div class="feat-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                </div>
+                <h3>Kill Switch &amp; Auto-Reconnect</h3>
+                <p>If the tunnel drops, traffic stops instantly — no silent leaks. The app reconnects on network changes and refreshes your route automatically.</p>
+                <div class="feat-stats">
+                  <div><span class="feat-stat-val">Instant</span><span class="feat-stat-lbl">Fail-Safe</span></div>
+                  <div><span class="feat-stat-val">Auto</span><span class="feat-stat-lbl">Rebind</span></div>
+                </div>
+              </article>
+
+              <article class="feat-card reveal">
+                <div class="feat-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+                </div>
+                <h3>Direct Beta Support</h3>
+                <p>One-click access to real humans during Wave 1. Include your ticket reference and get real responses — no bots.</p>
+                <div class="feat-stats">
+                  <div><span class="feat-stat-val">Human</span><span class="feat-stat-lbl">Response</span></div>
+                  <div><span class="feat-stat-val">Priority</span><span class="feat-stat-lbl">Beta Access</span></div>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- ======= LIVE GLOBAL NETWORK ======= -->
+        <section id="network" class="page-section network-section">
+          <div class="section-inner">
+            <header class="section-header reveal">
+              <span class="eyebrow">Live Network</span>
+              <h2>A global shield, online right now.</h2>
+              <p>Node health, capacity, and live tunnel counts streamed from the AnubisShield control plane.</p>
+            </header>
+
+            <div class="live-strip reveal">
+              <div class="live-strip-left">
+                <span class="live-dot" id="network-status-dot"></span>
+                <div>
+                  <div class="live-strip-title" id="network-status-text">Connecting to control plane…</div>
+                  <div class="live-strip-sub">Last updated <span id="status-updated">—</span></div>
+                </div>
+              </div>
+              <button class="btn btn-ghost btn-sm refresh-btn" id="refresh-network" type="button" data-analytics="refresh-network">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
+                Refresh live data
+              </button>
+            </div>
+
+            <div class="region-tabs reveal" id="region-tabs" role="tablist" aria-label="Filter network regions"></div>
+
+            <div class="nodes-grid" id="nodes-grid" aria-live="polite">
+              <div class="skeleton-card"></div>
+              <div class="skeleton-card"></div>
+              <div class="skeleton-card"></div>
+              <div class="skeleton-card"></div>
+              <div class="skeleton-card"></div>
+              <div class="skeleton-card"></div>
+            </div>
+
+            <div class="status-components" id="status-components" aria-live="polite"></div>
+
+            <div class="ping-widget reveal">
+              <div class="ping-copy">
+                <span class="eyebrow">Connection Check</span>
+                <h3>How fast is the API from here?</h3>
+                <p>Measure the live round-trip to the AnubisShield API — the same path your app uses for keys and session setup.</p>
+              </div>
+              <div class="ping-panel">
+                <div class="ping-reading">
+                  <span class="ping-value" id="ping-value">—</span>
+                  <span class="ping-unit">ms</span>
+                </div>
+                <div class="ping-detail" id="ping-detail">Not measured yet</div>
+                <button class="btn btn-outline btn-sm" id="ping-btn" type="button" data-analytics="measure-ping">Measure latency</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ======= HOW IT WORKS ======= -->
+        <section id="how-it-works" class="page-section how-section">
+          <div class="section-inner">
+            <header class="section-header reveal">
+              <span class="eyebrow">Getting Started</span>
+              <h2>Up and protected in three steps.</h2>
+            </header>
+
+            <div class="steps-track">
+              <div class="steps-line" aria-hidden="true"></div>
+              <div class="steps-grid">
+                <article class="step-card reveal">
+                  <div class="step-num">01</div>
+                  <h3>Get Your Invite</h3>
+                  <p>Wave 1 is invite-based. Receive your code and the official install link — no third-party APKs.</p>
+                </article>
+                <article class="step-card reveal">
+                  <div class="step-num">02</div>
+                  <h3>Install the App</h3>
+                  <p>Android via Google Play. iOS via TestFlight. Verified, signed, and distributed through official channels only.</p>
+                </article>
+                <article class="step-card reveal">
+                  <div class="step-num">03</div>
+                  <h3>Connect &amp; Report</h3>
+                  <p>One tap to activate your tunnel. Something off? Reach support with your version and ticket reference.</p>
+                </article>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ======= LIVE PRICING ======= -->
+        <section id="pricing" class="page-section pricing-section">
+          <div class="section-inner">
+            <header class="section-header reveal">
+              <span class="eyebrow">Plans &amp; Pricing</span>
+              <h2>Plans that scale with your shield.</h2>
+              <p>Live pricing from the AnubisShield billing service. Start free, upgrade or cancel any time during Wave 1.</p>
+            </header>
+
+            <div class="plans-grid" id="plans-grid" aria-live="polite">
+              <div class="skeleton-card"></div>
+              <div class="skeleton-card"></div>
+              <div class="skeleton-card"></div>
+            </div>
+            <p class="plans-note" id="plans-note">Syncing live plans…</p>
+          </div>
+        </section>
+
+        <!-- ======= PRIVACY ======= -->
+        <section id="privacy" class="page-section privacy-section">
+          <div class="section-inner">
+            <div class="privacy-grid">
+              <div class="privacy-copy reveal">
+                <span class="eyebrow">Trust &amp; Transparency</span>
+                <h2>Your privacy isn't a feature. It's the foundation.</h2>
+                <p>AnubisShield was built on a single non-negotiable principle: we cannot share what we do not store.</p>
+
+                <ul class="check-list">
+                  <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>No browsing content logging — ever</span></li>
+                  <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>Documented retention limits for all data types</span></li>
+                  <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>Account deletion removes all personal data</span></li>
+                  <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>Operational logs for security signals only</span></li>
+                  <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>Explicit beta terms before public launch</span></li>
+                </ul>
+
+                <div class="doc-links">
+                  <a href="#privacy" class="doc-link">Privacy Policy →</a>
+                  <a href="#terms" class="doc-link" id="terms">Terms of Service →</a>
+                  <a href="#support" class="doc-link">Service Status →</a>
+                </div>
+              </div>
+
+              <div class="privacy-card-wrap reveal">
+                <div class="priv-card">
+                  <div class="priv-card-head">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f5c842" stroke-width="1.5" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    <span>Privacy Status</span>
+                    <span class="priv-live-dot"></span>
+                  </div>
+                  <div class="priv-rows">
+                    <div class="priv-row"><span class="priv-key">Browsing Logs</span><span class="priv-val val-safe">None collected</span></div>
+                    <div class="priv-row"><span class="priv-key">DNS Queries</span><span class="priv-val val-safe">Not stored</span></div>
+                    <div class="priv-row"><span class="priv-key">IP Address</span><span class="priv-val val-safe">Not retained</span></div>
+                    <div class="priv-row"><span class="priv-key">Traffic Content</span><span class="priv-val val-safe">Never inspected</span></div>
+                    <div class="priv-row"><span class="priv-key">Account Data</span><span class="priv-val val-warn">Deletable on request</span></div>
+                  </div>
+                  <div class="priv-footer">
+                    <span class="mono-tag">WireGuard v1 · AES-256-GCM · ChaCha20</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ======= CTA SECTION ======= -->
+        <section class="page-section cta-section">
+          <div class="section-inner">
+            <div class="cta-card reveal">
+              <div class="cta-glow"></div>
+              <div class="cta-left">
+                <span class="eyebrow">Wave 1 Beta</span>
+                <h2>Start your protected journey today.</h2>
+                <p>Join Wave 1 and help shape AnubisShield. Early testers get direct team access and influence the roadmap.</p>
+                <div class="cta-btns">
+                  <a class="btn btn-accent btn-lg" data-analytics="cta-android"
+                    href="https://play.google.com/store/apps/details?id=com.anubisshield.vpn&utm_source=landing&utm_medium=website&utm_campaign=wave1_beta"
+                    target="_blank" rel="noreferrer">Download for Android</a>
+                  <a class="btn btn-outline btn-lg" data-analytics="cta-ios"
+                    href="https://testflight.apple.com/" target="_blank" rel="noreferrer">iOS TestFlight</a>
+                </div>
+              </div>
+              <div class="cta-right">
+                <div class="status-panel">
+                  <div class="sp-head">
+                    <span class="sp-indicator" id="cta-status-indicator"></span>
+                    <span id="cta-status-head">Checking service status…</span>
+                  </div>
+                  <div class="sp-rows">
+                    <div class="sp-row"><span>Current Build</span><span class="sp-val mono-tag">v0.1.0+1</span></div>
+                    <div class="sp-row"><span>Release Phase</span><span class="sp-val">Wave 1 Beta</span></div>
+                    <div class="sp-row"><span>API</span><span class="sp-val" id="cta-api-status">—</span></div>
+                    <div class="sp-row"><span>API round-trip</span><span class="sp-val"><span id="cta-latency">—</span> ms</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ======= FAQ ======= -->
+        <section id="faq" class="page-section">
+          <div class="section-inner">
+            <header class="section-header reveal">
+              <span class="eyebrow">FAQ</span>
+              <h2>Answers before you connect.</h2>
+            </header>
+
+            <div class="faq-grid">
+              <div class="faq-item reveal">
+                <button class="faq-btn" aria-expanded="false">
+                  <span>Does AnubisShield inspect my browsing content?</span>
+                  <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+                <div class="faq-panel">
+                  <p>No. AnubisShield uses WireGuard end-to-end encryption. We cannot inspect traffic content even if we wanted to — and our architecture ensures we never store it.</p>
+                </div>
+              </div>
+
+              <div class="faq-item reveal">
+                <button class="faq-btn" aria-expanded="false">
+                  <span>Where should I download the app?</span>
+                  <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+                <div class="faq-panel">
+                  <p>Use the official Google Play Store (Android) or the approved TestFlight link (iOS). Never use third-party APK sites — they may distribute modified, compromised versions.</p>
+                </div>
+              </div>
+
+              <div class="faq-item reveal">
+                <button class="faq-btn" aria-expanded="false">
+                  <span>What if my connection drops or fails?</span>
+                  <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+                <div class="faq-panel">
+                  <p>The app auto-reconnects on network switches. The kill switch blocks traffic immediately if the tunnel drops, and smart rebind moves you to a healthy node. If recovery fails, contact support with your app version, device model, and approximate time of the issue.</p>
+                </div>
+              </div>
+
+              <div class="faq-item reveal">
+                <button class="faq-btn" aria-expanded="false">
+                  <span>How much does AnubisShield cost?</span>
+                  <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+                <div class="faq-panel">
+                  <p>Wave 1 includes a free tier for a single device. Pro and Family plans add more devices and priority beta support. The Plans section above shows live prices straight from our billing API.</p>
+                </div>
+              </div>
+
+              <div class="faq-item reveal">
+                <button class="faq-btn" aria-expanded="false">
+                  <span>How many devices can I protect?</span>
+                  <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+                <div class="faq-panel">
+                  <p>Each plan lists its device limit in the Plans section — Free covers 1 device, Pro up to 5, and Family up to 10. One account can keep separate tunnels active on each registered device.</p>
+                </div>
+              </div>
+
+              <div class="faq-item reveal">
+                <button class="faq-btn" aria-expanded="false">
+                  <span>How do I delete my account and data?</span>
+                  <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+                <div class="faq-panel">
+                  <p>Email support@anubisshield.vpn with a deletion request. We remove all personal account data per our retention policy and confirm once complete.</p>
+                </div>
+              </div>
+
+              <div class="faq-item reveal">
+                <button class="faq-btn" aria-expanded="false">
+                  <span>Which protocol does AnubisShield use?</span>
+                  <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+                <div class="faq-panel">
+                  <p>We use WireGuard — modern, audited, and lean. It outperforms OpenVPN and IPSec in both speed and security with a significantly smaller attack surface.</p>
+                </div>
+              </div>
+
+              <div class="faq-item reveal">
+                <button class="faq-btn" aria-expanded="false">
+                  <span>Which regions are available right now?</span>
+                  <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+                <div class="faq-panel">
+                  <p>The Network section above is live: it shows every region reported by our control plane, its health, active tunnels, and remaining capacity. Filter by region to inspect a specific location.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ======= SUPPORT ======= -->
+        <section id="support" class="page-section support-section">
+          <div class="section-inner">
+            <div class="support-card reveal">
+              <div class="support-copy">
+                <span class="eyebrow">Support</span>
+                <h2>We're here during beta.</h2>
+                <p>Reach real humans who care about your experience. Send your issue, device info, and app version for the fastest resolution.</p>
+                <div class="support-btns">
+                  <a class="btn btn-accent" href="mailto:support@anubisshield.vpn" data-analytics="support-email">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                    Email Support
+                  </a>
+                  <a class="btn btn-outline" href="#network" data-analytics="live-status">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    Live Service Status
+                  </a>
+                </div>
+              </div>
+
+              <div class="email-mockup" aria-hidden="true">
+                <div class="em-bar"><span class="em-dot"></span><span class="em-dot"></span><span class="em-dot"></span></div>
+                <div class="em-body">
+                  <div class="em-row"><span class="em-label">To</span><span class="em-val">support@anubisshield.vpn</span></div>
+                  <div class="em-row"><span class="em-label">Subject</span><span class="em-val">Connection issue v0.1.0</span></div>
+                  <div class="em-row"><span class="em-label">Device</span><span class="em-val">Pixel 8 · Android 14</span></div>
+                  <div class="em-row"><span class="em-label">Time</span><span class="em-val">~14:32 UTC</span></div>
+                  <div class="em-send">Send Report →</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- ======= FOOTER ======= -->
+      <footer class="site-footer">
+        <div class="footer-inner">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <a class="nav-brand" href="#top" aria-label="AnubisShield VPN home">
+                <svg width="30" height="30" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                  <path d="M18 2L3 8v11c0 8 6 14.5 15 16 9-1.5 15-8 15-16V8L18 2z" stroke="#f5c842" stroke-width="1.5" fill="none"/>
+                  <path d="M18 8l-8 3.2V17c0 4 3 7 8 8 5-1 8-4 8-8v-5.8L18 8z" fill="#f5c842" fill-opacity="0.3"/>
+                  <text x="18" y="20.5" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="8.5" fill="#f5c842">A</text>
+                </svg>
+                <span class="nav-brand-name">AnubisShield<span class="nav-brand-vpn"> VPN</span></span>
+              </a>
+              <p class="footer-tagline">Private tunnels. No compromises.</p>
+              <p class="footer-copy">© 2026 AnubisShield VPN. All rights reserved.</p>
+            </div>
+
+            <div class="footer-links">
+              <div class="footer-col">
+                <h4>Product</h4>
+                <ul>
+                  <li><a href="#features">Features</a></li>
+                  <li><a href="#network">Live Network</a></li>
+                  <li><a href="#pricing">Pricing</a></li>
+                  <li><a href="#download">Download</a></li>
+                </ul>
+              </div>
+              <div class="footer-col">
+                <h4>Trust</h4>
+                <ul>
+                  <li><a href="#privacy">Privacy Policy</a></li>
+                  <li><a href="#terms">Terms of Service</a></li>
+                  <li><a href="#support">Service Status</a></li>
+                  <li><a href="#faq">FAQ</a></li>
+                </ul>
+              </div>
+              <div class="footer-col">
+                <h4>Help</h4>
+                <ul>
+                  <li><a href="#support">Contact</a></li>
+                  <li><a href="#support">Beta Program</a></li>
+                  <li><a href="#pricing">Plans</a></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="footer-bottom">
+            <span class="mono-tag">v0.1.0+1 · Wave 1 Beta</span>
+            <div class="footer-legal">
+              <a href="#privacy">Privacy</a>
+              <a href="#terms">Terms</a>
+              <a href="mailto:support@anubisshield.vpn">Contact</a>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div><!-- end .page-shell -->
+
+    <script src="./config.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,20 @@
+# docker-compose.canary.yml
+# Canary stage: 1 replica of api and control-plane serving ~1% of traffic.
+# Applied on top of docker-compose.yml and docker-compose.staging.yml.
+
+services:
+  api:
+    image: docker-api:${ANUBIS_IMAGE_TAG:-latest}
+    deploy:
+      replicas: 1
+    environment:
+      ANUBIS_ROLLOUT_STAGE: canary
+      ANUBIS_ROLLOUT_PCT: "1"
+
+  control-plane:
+    image: docker-control-plane:${ANUBIS_IMAGE_TAG:-latest}
+    deploy:
+      replicas: 1
+    environment:
+      ANUBIS_ROLLOUT_STAGE: canary
+      ANUBIS_ROLLOUT_PCT: "1"

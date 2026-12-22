@@ -1,0 +1,153 @@
+global:
+  resolve_timeout: 5m
+  slack_api_url: '${SLACK_WEBHOOK_URL}'
+  pagerduty_url: 'https://events.pagerduty.com/v2/enqueue'
+
+# Routing rules define how alerts flow to different teams
+route:
+  # Default: send to slack
+  receiver: 'slack-default'
+  group_by: ['alertname', 'cluster', 'service']
+  group_wait: 10s
+  group_interval: 10s
+  repeat_interval: 4h
+  
+  # Critical incidents → PagerDuty page (immediate escalation)
+  routes:
+    - match:
+        team: support_ops
+        severity: critical
+      receiver: 'pagerduty-support-critical'
+      group_wait: 0s
+      repeat_interval: 30m
+
+    - match:
+        team: support_ops
+      receiver: 'slack-support-ops'
+      group_wait: 30s
+      repeat_interval: 15m
+
+    - match:
+        severity: critical
+        service: api
+      receiver: 'pagerduty-critical'
+      group_wait: 0s
+      repeat_interval: 1h
+      
+    - match:
+        severity: critical
+        service: database
+      receiver: 'pagerduty-critical'
+      group_wait: 0s
+      repeat_interval: 1h
+    
+    # Warning incidents → Slack only (30 min timeout to escalate)
+    - match:
+        severity: warning
+      receiver: 'slack-warnings'
+      group_wait: 1m
+      repeat_interval: 30m
+    
+    # Info level → no-op (for now)
+    - match:
+        severity: info
+      receiver: 'null'
+
+# Receivers define destinations for alerts
+receivers:
+  # Null receiver: silently drops alerts
+  - name: 'null'
+  
+  # Slack: post to #alerts channel
+  - name: 'slack-default'
+    slack_configs:
+      - channel: '#alerts'
+        title: '{{ .GroupLabels.alertname }}'
+        text: |
+          Service: {{ .GroupLabels.service }}
+          Severity: {{ .GroupLabels.severity }}
+          {{ range .Alerts }}
+            {{ .Annotations.summary }}
+            {{ .Annotations.description }}
+          {{ end }}
+        send_resolved: true
+        actions:
+          - type: button
+            text: 'View Grafana'
+            url: 'https://grafana.anubisshield.dev'
+          - type: button
+            text: 'Create Incident'
+            url: 'https://api.anubisshield.dev/admin/incidents'
+  
+  - name: 'slack-warnings'
+    slack_configs:
+      - channel: '#warnings'
+        title: '⚠️ {{ .GroupLabels.alertname }}'
+        text: |
+          Severity: {{ .GroupLabels.severity }}
+          Duration: {{ humanizeDuration .GroupLabels.duration }}
+          {{ range .Alerts }}
+            {{ .Annotations.summary }}
+          {{ end }}
+        send_resolved: true
+
+  - name: 'slack-support-ops'
+    slack_configs:
+      - channel: '#support-ops'
+        title: '🎫 {{ .GroupLabels.alertname }}'
+        text: |
+          Service: {{ .GroupLabels.service }}
+          Team: {{ .GroupLabels.team }}
+          Severity: {{ .GroupLabels.severity }}
+          {{ range .Alerts }}
+            {{ .Annotations.summary }}
+            {{ .Annotations.description }}
+          {{ end }}
+        send_resolved: true
+  
+  # PagerDuty: page on-call engineer for critical alerts
+  - name: 'pagerduty-critical'
+    pagerduty_configs:
+      - service_key: '${PAGERDUTY_SERVICE_KEY}'
+        description: '{{ .GroupLabels.alertname }} - {{ .CommonAnnotations.summary }}'
+        details:
+          firing: '{{ template "pagerduty.default.instances" .Alerts.Firing }}'
+          resolved: '{{ template "pagerduty.default.instances" .Alerts.Resolved }}'
+        client: 'Alertmanager'
+        client_url: '{{ .ExternalURL }}'
+
+  - name: 'pagerduty-support-critical'
+    pagerduty_configs:
+      - service_key: '${PAGERDUTY_SUPPORT_SERVICE_KEY}'
+        description: '{{ .GroupLabels.alertname }} - {{ .CommonAnnotations.summary }}'
+        details:
+          service: '{{ .GroupLabels.service }}'
+          team: '{{ .GroupLabels.team }}'
+          firing: '{{ template "pagerduty.default.instances" .Alerts.Firing }}'
+          resolved: '{{ template "pagerduty.default.instances" .Alerts.Resolved }}'
+        client: 'Alertmanager'
+        client_url: '{{ .ExternalURL }}'
+
+# Inhibition rules: suppress related alerts when parent fires
+# E.g., suppress all latency warnings if service is down
+inhibit_rules:
+  # If service is down, suppress latency/error rate alerts
+  - source_match:
+      alertname: 'ServiceDown'
+    target_match_re:
+      alertname: '(HighLatency|HighErrorRate)'
+    equal: ['service']
+  
+  # If database is down, suppress query performance alerts
+  - source_match:
+      alertname: 'DatabaseDown'
+    target_match_re:
+      alertname: '(SlowQueries|ConnectionPoolExhausted)'
+    equal: ['instance']
+  
+  # If network is down, suppress all node alerts
+  - source_match:
+      alertname: 'NetworkDown'
+    target_match_re:
+      alertname: '(HighPacketLoss|NodeDown|HighLoad)'
+    equal: ['region']

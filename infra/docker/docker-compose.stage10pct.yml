@@ -1,0 +1,19 @@
+# docker-compose.stage10pct.yml
+# Stage 10%: 1 replica (scale via load balancer weight in production).
+
+services:
+  api:
+    image: docker-api:${ANUBIS_IMAGE_TAG:-latest}
+    deploy:
+      replicas: 1
+    environment:
+      ANUBIS_ROLLOUT_STAGE: stage10pct
+      ANUBIS_ROLLOUT_PCT: "10"
+
+  control-plane:
+    image: docker-control-plane:${ANUBIS_IMAGE_TAG:-latest}
+    deploy:
+      replicas: 1
+    environment:
+      ANUBIS_ROLLOUT_STAGE: stage10pct
+      ANUBIS_ROLLOUT_PCT: "10"

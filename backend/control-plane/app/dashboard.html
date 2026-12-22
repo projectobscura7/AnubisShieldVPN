@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AnubisShield Control Plane</title>
+  <style>
+    :root {
+      --bg: #0c1016;
+      --bg2: #101522;
+      --panel: #151b2b;
+      --card: #1b2235;
+      --border: #27314a;
+      --text: #e9eef8;
+      --muted: #8290b2;
+      --blue: #52a0ff;
+      --cyan: #3bd5ff;
+      --green: #2ad19a;
+      --yellow: #ffb74d;
+      --red: #ff6b6b;
+      --shadow: rgba(0, 0, 0, 0.28);
+      /* Region accent colors */
+      --r-de: #00E5A0;
+      --r-fr: #448AFF;
+      --r-us: #E53935;
+      --r-gb: #7C4DFF;
+      --r-ca: #FF6D00;
+      --r-jp: #FF1744;
+      --r-nl: #00B0FF;
+      --r-sg: #FFD600;
+      --r-au: #1DE9B6;
+      /* Region backgrounds */
+      --r-de-bg: rgba(0,229,160,0.06);
+      --r-fr-bg: rgba(68,138,255,0.06);
+      --r-us-bg: rgba(229,57,53,0.06);
+      --r-gb-bg: rgba(124,77,255,0.06);
+      --r-ca-bg: rgba(255,109,0,0.06);
+      --r-jp-bg: rgba(255,23,68,0.06);
+      --r-nl-bg: rgba(0,176,255,0.06);
+      --r-sg-bg: rgba(255,214,0,0.06);
+      --r-au-bg: rgba(29,233,182,0.06);
+      /* Region borders */
+      --r-de-border: rgba(0,229,160,0.15);
+      --r-fr-border: rgba(68,138,255,0.15);
+      --r-us-border: rgba(229,57,53,0.15);
+      --r-gb-border: rgba(124,77,255,0.15);
+      --r-ca-border: rgba(255,109,0,0.15);
+      --r-jp-border: rgba(255,23,68,0.15);
+      --r-nl-border: rgba(0,176,255,0.15);
+      --r-sg-border: rgba(255,214,0,0.15);
+      --r-au-border: rgba(29,233,182,0.15);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      color: var(--text);
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      background:
+        radial-gradient(1200px 600px at -10% -15%, rgba(82, 160, 255, 0.18), transparent 55%),
+        radial-gradient(800px 460px at 110% -10%, rgba(59, 213, 255, 0.15), transparent 52%),
+        linear-gradient(160deg, var(--bg) 0%, var(--bg2) 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 24px;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      background: rgba(10,14,22,0.92);
+      backdrop-filter: blur(14px);
+    }
+
+    .logo { display: flex; align-items: center; gap: 12px; }
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      background: linear-gradient(145deg, var(--r-de), var(--cyan));
+      box-shadow: 0 4px 16px rgba(0,229,160,0.3);
+      font-size: .85rem;
+      font-weight: 800;
+    }
+    .logo h1 { font-size: .95rem; font-weight: 800; letter-spacing: 0.3px; color: #fff; }
+    .logo p { font-size: .65rem; color: rgba(255,255,255,0.3); text-transform: uppercase; letter-spacing: .1em; }
+
+    .header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+    .pill {
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: .68rem;
+      color: rgba(255,255,255,0.4);
+      background: rgba(255,255,255,0.02);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      margin-right: 7px;
+      vertical-align: middle;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.5; }
+    }
+
+    main { max-width: 1420px; margin: 0 auto; padding: 24px; }
+
+    .section-title {
+      margin: 0 0 12px;
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .section-title::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+    .section-header h2 {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: #fff;
+      margin: 0;
+    }
+    .section-header p {
+      font-size: .7rem;
+      color: rgba(255,255,255,0.3);
+      margin: 2px 0 0;
+    }
+
+    .pill-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .pill-btn {
+      padding: 5px 14px;
+      border-radius: 8px;
+      font-size: .7rem;
+      font-weight: 600;
+      border: 1px solid rgba(255,255,255,0.06);
+      cursor: pointer;
+      transition: all .15s;
+      background: rgba(255,255,255,0.02);
+      color: rgba(255,255,255,0.4);
+    }
+    .pill-btn:hover { border-color: rgba(255,255,255,0.15); color: rgba(255,255,255,0.7); }
+    .pill-btn.active { border-color: var(--active-pill-border); background: var(--active-pill-bg); color: var(--active-pill-color); }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .kpi-card {
+      background: linear-gradient(145deg, var(--kpi-bg, rgba(255,255,255,0.02)), rgba(14,16,26,0.92));
+      border: 1px solid var(--kpi-border, var(--border));
+      border-radius: 14px;
+      padding: 18px;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.2s ease;
+      cursor: default;
+    }
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--kpi-accent, var(--blue));
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    }
+    .kpi-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
+    .kpi-value { font-size: 30px; line-height: 1.05; margin-top: 6px; font-weight: 700; }
+    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 6px; }
+
+    .insight-card {
+      margin-bottom: 22px;
+      border: 1px solid rgba(82,160,255,0.12);
+      border-radius: 16px;
+      padding: 16px 18px;
+      background: linear-gradient(145deg, rgba(82,160,255,0.06), rgba(14,16,26,0.9));
+      display: grid;
+      gap: 6px;
+    }
+    .insight-title { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--blue); display: flex; align-items: center; gap: 6px; }
+    .insight-text { font-size: .78rem; color: rgba(255,255,255,0.55); line-height: 1.45; }
+
+    .controls {
+      margin-bottom: 22px;
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 16px;
+      padding: 16px;
+      background: linear-gradient(145deg, rgba(255,255,255,0.01), rgba(14,16,26,0.85));
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      align-items: start;
+    }
+    .control input:focus { border-color: var(--blue); outline: none; }
+
+    .node-grid {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 24px;
+      transition: all 0.3s ease;
+    }
+    body[data-layout="pulse"] .node-grid {
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    }
+    body[data-layout="focus"] .node-grid {
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    }
+    body[data-layout="dense"] .node-grid {
+      grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+      gap: 10px;
+    }
+
+    .node-card {
+      border-radius: 14px;
+      padding: 18px;
+      border: 1px solid var(--region-accent-border, var(--border));
+      background: linear-gradient(145deg, var(--region-bg, rgba(255,255,255,0.02)), rgba(14,16,26,0.92));
+      box-shadow: 0 8px 18px rgba(0,0,0,0.22);
+      position: relative;
+      overflow: hidden;
+      transition: all 0.2s ease;
+      cursor: default;
+    }
+    .node-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--region-accent);
+      box-shadow: 0 12px 24px rgba(0,0,0,0.35);
+    }
+    .node-card.selected {
+      border-color: var(--region-accent);
+      box-shadow: 0 0 0 1px var(--region-accent-glow), 0 12px 24px rgba(0,0,0,0.35);
+    }
+    .node-card.healthy { --status-color: var(--green); }
+    .node-card.degraded { --status-color: var(--yellow); }
+    .node-card.unhealthy { --status-color: var(--red); }
+    .node-card.offline { --status-color: #5f6e92; }
+
+    .node-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .node-name { font-size: 15px; font-weight: 700; }
+    .node-region { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .status {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      border: 1px solid color-mix(in srgb, var(--status-color) 35%, transparent);
+      color: var(--status-color);
+      padding: 3px 8px;
+      border-radius: 999px;
+      height: fit-content;
+    }
+
+    .node-endpoint {
+      font-size: 11px;
+      color: var(--muted);
+      font-family: Consolas, monospace;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 8px;
+      margin-bottom: 11px;
+      background: rgba(255, 255, 255, 0.02);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      margin-top: 8px;
+    }
+    .row .k { color: var(--muted); }
+    .row .v { font-weight: 700; }
+
+    .bar {
+      margin-top: 10px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+    .bar > div { height: 100%; transition: width 0.45s ease; }
+
+    .card-actions {
+      margin-top: 12px;
+      display: flex;
+      justify-content: flex-end;
+    }
+    .inspect-btn {
+      border: 1px solid #345c85;
+      border-radius: 999px;
+      background: rgba(82, 160, 255, 0.12);
+      color: #b9d6ff;
+      font-size: 11px;
+      padding: 5px 11px;
+      cursor: pointer;
+      transition: filter 0.2s ease;
+    }
+    .inspect-btn:hover { filter: brightness(1.15); }
+
+    .detail-panel {
+      margin-bottom: 18px;
+      border: 1px solid var(--d-border, var(--border));
+      border-radius: 14px;
+      background: linear-gradient(145deg, var(--d-bg, rgba(255,255,255,0.02)), rgba(14,16,26,0.92));
+      padding: 18px;
+      transition: all 0.2s ease;
+    }
+    .detail-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .detail-title {
+      font-size: .85rem;
+      font-weight: 700;
+      color: var(--d-accent, #fff);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .detail-status {
+      border: 1px solid var(--d-accent, var(--border));
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: .65rem;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      font-weight: 700;
+      color: var(--d-accent, var(--muted));
+      background: color-mix(in srgb, var(--d-accent, var(--blue)) 10%, transparent);
+    }
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .detail-kv {
+      border: 1px solid var(--d-border, var(--border));
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: rgba(10, 16, 25, 0.32);
+    }
+    .detail-kv .k { font-size: .58rem; color: rgba(255,255,255,0.25); text-transform: uppercase; letter-spacing: .05em; }
+    .detail-kv .v { font-size: 1rem; margin-top: 3px; font-weight: 700; }
+    .detail-reco {
+      margin-top: 12px;
+      font-size: .72rem;
+      color: rgba(255,255,255,0.5);
+      line-height: 1.5;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(10,16,25,0.25);
+      border: 1px solid var(--d-border, var(--border));
+    }
+
+    .trend-wrap {
+      margin-top: 12px;
+      border: 1px solid var(--d-border, var(--border));
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: rgba(10,16,25,0.3);
+    }
+    .trend-title {
+      font-size: .62rem;
+      color: rgba(255,255,255,0.25);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+    .trend-row {
+      display: grid;
+      grid-template-columns: 54px 1fr 50px;
+      gap: 8px;
+      align-items: center;
+      margin-top: 7px;
+      font-size: 11px;
+    }
+    .trend-row:first-of-type { margin-top: 0; }
+    .trend-label { color: var(--muted); }
+    .trend-val { text-align: right; font-weight: 700; }
+    .spark {
+      width: 100%;
+      height: 22px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .trend-track {
+      display: grid;
+      gap: 4px;
+    }
+    .trend-axis {
+      display: flex;
+      justify-content: space-between;
+      font-size: 9px;
+      color: var(--muted);
+      letter-spacing: 0.3px;
+      opacity: 0.95;
+    }
+
+    .quality-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .quality-card {
+      border-radius: 14px;
+      border: 1px solid var(--q-border, var(--border));
+      background: linear-gradient(145deg, var(--q-bg, rgba(255,255,255,0.02)), rgba(14,16,26,0.92));
+      padding: 18px;
+      transition: all 0.2s ease;
+      cursor: default;
+    }
+    .quality-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--q-accent, var(--blue));
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    }
+    .q-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+    .q-name {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: .72rem;
+      font-weight: 700;
+      color: var(--q-accent, var(--blue));
+      text-transform: uppercase;
+      letter-spacing: .03em;
+    }
+    .q-score {
+      border: 1px solid var(--q-accent, var(--blue));
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: .68rem;
+      color: var(--q-accent, var(--blue));
+      font-weight: 700;
+      background: color-mix(in srgb, var(--q-accent, var(--blue)) 12%, transparent);
+    }
+    .mini {
+      display: grid;
+      grid-template-columns: 62px 1fr 42px;
+      align-items: center;
+      gap: 7px;
+      margin-top: 8px;
+      font-size: 11px;
+    }
+    .mini span:first-child { color: var(--muted); }
+    .mini-track {
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+    .mini-fill { height: 100%; }
+    .mini-val { text-align: right; font-weight: 700; }
+
+    .error-box {
+      border: 1px solid rgba(255, 107, 107, 0.32);
+      color: var(--red);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+      background: rgba(255, 107, 107, 0.08);
+      font-size: 13px;
+    }
+    .empty {
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .support-metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .support-metric-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      background: linear-gradient(145deg, rgba(255,255,255,0.01), rgba(14,16,26,0.85));
+      transition: all 0.2s ease;
+    }
+    .support-metric-card:hover { transform: translateY(-2px); border-color: rgba(255,255,255,0.12); }
+    .support-metric-card .label {
+      font-size: .65rem;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      color: rgba(255,255,255,0.25);
+      font-weight: 600;
+    }
+    .support-metric-card .value {
+      font-size: 1.6rem;
+      margin-top: 4px;
+      font-weight: 800;
+    }
+
+    .support-queue-table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 12px;
+      overflow: hidden;
+      background: linear-gradient(145deg, rgba(255,255,255,0.01), rgba(14,16,26,0.85));
+      margin-bottom: 10px;
+    }
+
+    .support-queue-table th,
+    .support-queue-table td {
+      font-size: 12px;
+      text-align: left;
+      padding: 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    .support-queue-table th {
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 10px;
+      letter-spacing: 1px;
+    }
+
+    .support-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .support-actions button {
+      border: 1px solid var(--border);
+      background: #121a2a;
+      color: var(--text);
+      border-radius: 8px;
+      font-size: 11px;
+      padding: 6px 8px;
+      cursor: pointer;
+    }
+
+    .support-actions button:hover {
+      filter: brightness(1.1);
+    }
+
+    @media (max-width: 860px) {
+      header { padding: 14px; }
+      main { padding: 14px; }
+      .header-right { width: 100%; justify-content: flex-start; }
+    }
+  </style>
+</head>
+<body data-layout="pulse">
+  <header>
+    <div class="logo">
+      <div class="logo-icon">A</div>
+      <div>
+        <h1>AnubisShield VPN</h1>
+        <p>Control Plane</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="pill"><span class="dot" id="pulseDot" style="width:7px;height:7px"></span><span id="pulseLabel">Live</span></div>
+      <div class="pill">Layout: <span id="layoutState" style="color:rgba(255,255,255,0.6);margin-left:2px">pulse</span></div>
+      <div class="pill">Updated: <span id="lastUpdate" style="color:rgba(255,255,255,0.6);margin-left:2px">-</span></div>
+    </div>
+  </header>
+
+  <main>
+    <div class="section-title">Overview</div>
+    <div id="kpiRow" class="kpi-row"></div>
+
+    <div id="insightCard" class="insight-card">
+      <div class="insight-title">Smart Insight</div>
+      <div class="insight-text" id="insightText">Loading operational insight...</div>
+    </div>
+
+    <div class="section-header" style="margin-bottom:14px">
+      <div>
+        <h2 style="font-size:.95rem">Control Filters</h2>
+        <p>Filter, sort, and arrange nodes across the fleet</p>
+      </div>
+    </div>
+    <div class="controls">
+      <div class="control" style="grid-column:1/-1">
+        <div class="pill-group" id="regionPills">
+          <button class="pill-btn active" data-region="all" style="--active-pill-border:rgba(255,255,255,0.12);--active-pill-bg:rgba(255,255,255,0.04);--active-pill-color:#fff">All Regions</button>
+        </div>
+      </div>
+      <div class="control" style="grid-column:1/-1">
+        <div class="pill-group" id="statusPills">
+          <button class="pill-btn active" data-status="all" style="--active-pill-border:rgba(255,255,255,0.12);--active-pill-bg:rgba(255,255,255,0.04);--active-pill-color:#fff">All Status</button>
+          <button class="pill-btn" data-status="healthy" style="--active-pill-border:rgba(42,209,154,0.3);--active-pill-bg:rgba(42,209,154,0.08);--active-pill-color:#2ad19a">Healthy</button>
+          <button class="pill-btn" data-status="degraded" style="--active-pill-border:rgba(255,183,77,0.3);--active-pill-bg:rgba(255,183,77,0.08);--active-pill-color:#ffb74d">Degraded</button>
+          <button class="pill-btn" data-status="unhealthy" style="--active-pill-border:rgba(255,107,107,0.3);--active-pill-bg:rgba(255,107,107,0.08);--active-pill-color:#ff6b6b">Unhealthy</button>
+        </div>
+      </div>
+      <div class="control" style="grid-column:1/3">
+        <div class="pill-group" id="sortPills">
+          <button class="pill-btn active" data-sort="risk" style="--active-pill-border:rgba(255,255,255,0.12);--active-pill-bg:rgba(255,255,255,0.04);--active-pill-color:#fff">Risk ↕</button>
+          <button class="pill-btn" data-sort="load" style="--active-pill-border:rgba(255,255,255,0.12);--active-pill-bg:rgba(255,255,255,0.04);--active-pill-color:#fff">Load</button>
+          <button class="pill-btn" data-sort="name" style="--active-pill-border:rgba(255,255,255,0.12);--active-pill-bg:rgba(255,255,255,0.04);--active-pill-color:#fff">Name</button>
+          <button class="pill-btn" data-sort="region" style="--active-pill-border:rgba(255,255,255,0.12);--active-pill-bg:rgba(255,255,255,0.04);--active-pill-color:#fff">Region</button>
+        </div>
+      </div>
+      <div class="control" style="grid-column:3/5">
+        <div class="pill-group" id="layoutPills">
+          <button class="pill-btn active" data-layout="pulse" style="--active-pill-border:rgba(82,160,255,0.3);--active-pill-bg:rgba(82,160,255,0.08);--active-pill-color:#52a0ff">Pulse</button>
+          <button class="pill-btn" data-layout="focus" style="--active-pill-border:rgba(82,160,255,0.3);--active-pill-bg:rgba(82,160,255,0.08);--active-pill-color:#52a0ff">Focus</button>
+          <button class="pill-btn" data-layout="dense" style="--active-pill-border:rgba(82,160,255,0.3);--active-pill-bg:rgba(82,160,255,0.08);--active-pill-color:#52a0ff">Dense</button>
+        </div>
+      </div>
+      <div class="control" style="grid-column:1/-1">
+        <input id="searchInput" type="text" placeholder="Search nodes by name or endpoint..." style="width:100%;border:1px solid var(--border);background:#101a25;color:#fff;border-radius:10px;padding:9px 12px;font-size:.78rem;outline:none" />
+      </div>
+    </div>
+
+    <div class="section-header">
+      <div>
+        <h2>VPN Nodes</h2>
+        <p>Real-time node health, sessions, and risk metrics across all regions</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;font-size:.68rem;color:rgba(255,255,255,0.25)">
+        <span>Click card to inspect</span>
+        <span style="width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,0.15)"></span>
+        <span id="nodeCount">9 nodes</span>
+      </div>
+    </div>
+
+    <div id="regionSummary" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:18px"></div>
+
+    <div id="detailPanel" class="detail-panel">
+      <div class="detail-head">
+        <div class="detail-title">Node Drill-down</div>
+        <div class="detail-status">No node selected</div>
+      </div>
+      <div class="detail-reco">Click a node card or Inspect button to view deeper metrics and recommendations.</div>
+    </div>
+    <div id="nodeError"></div>
+    <div id="nodeGrid" class="node-grid"><div class="empty">Loading nodes...</div></div>
+
+    <div class="section-title">Node Quality Scores</div>
+    <div id="qualityError"></div>
+    <div id="qualityGrid" class="quality-grid"><div class="empty">Loading quality...</div></div>
+
+    <div class="section-title">Support Queue</div>
+    <div id="supportError"></div>
+    <div id="supportMetrics" class="support-metrics"></div>
+    <div style="overflow:auto;">
+      <table class="support-queue-table" id="supportQueueTable">
+        <thead>
+          <tr>
+            <th>Created</th>
+            <th>Subject</th>
+            <th>Status</th>
+            <th>User</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="supportQueueBody">
+          <tr><td colspan="5" class="empty">Loading support queue...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <script>
+    const BASE = "http://127.0.0.1:8010";
+    const PREF_KEY = "anubis.dashboard.preferences.v1";
+    const LAYOUTS = ["pulse", "focus", "dense"];
+    let layoutIndex = 0;
+    let allNodes = [];
+    let qualityById = new Map();
+    let historyByNode = new Map();
+    let supportQueue = [];
+    let rotateTimer = null;
+    let selectedNodeId = null;
+
+    const el = {
+      kpiRow: document.getElementById("kpiRow"),
+      insightCard: document.getElementById("insightCard"),
+      insightText: document.getElementById("insightText"),
+      searchInput: document.getElementById("searchInput"),
+      nodeGrid: document.getElementById("nodeGrid"),
+      qualityGrid: document.getElementById("qualityGrid"),
+      nodeError: document.getElementById("nodeError"),
+      qualityError: document.getElementById("qualityError"),
+      supportError: document.getElementById("supportError"),
+      supportMetrics: document.getElementById("supportMetrics"),
+      supportQueueBody: document.getElementById("supportQueueBody"),
+      pulseDot: document.getElementById("pulseDot"),
+      lastUpdate: document.getElementById("lastUpdate"),
+      layoutState: document.getElementById("layoutState"),
+      detailPanel: document.getElementById("detailPanel"),
+      regionPills: document.getElementById("regionPills"),
+      statusPills: document.getElementById("statusPills"),
+      sortPills: document.getElementById("sortPills"),
+      layoutPills: document.getElementById("layoutPills"),
+    };
+
+    // Active filter state
+    let activeRegion = 'all';
+    let activeStatus = 'all';
+    let activeSort = 'risk';
+
+    const regionColorVar = (r) => `var(--r-${r})`;
+    const regionBg = (r) => `var(--r-${r}-bg)`;
+    const regionBorder = (r) => `var(--r-${r}-border)`;
+    const regionGlow = (r) => ({ de: 'rgba(0,229,160,0.35)', fr: 'rgba(68,138,255,0.35)', us: 'rgba(229,57,53,0.35)', gb: 'rgba(124,77,255,0.35)', ca: 'rgba(255,109,0,0.35)', jp: 'rgba(255,23,68,0.35)', nl: 'rgba(0,176,255,0.35)', sg: 'rgba(255,214,0,0.35)', au: 'rgba(29,233,182,0.35)' }[r] || 'rgba(82,160,255,0.35)');
+    const regionFlag = (r) => ({ de: "DE", fr: "FR", us: "US", gb: "GB", ca: "CA", jp: "JP", nl: "NL", sg: "SG", au: "AU" }[r] || r.toUpperCase());
+    const regionName = (r) => ({ de: "Germany", fr: "France", us: "USA", gb: "UK", ca: "Canada", jp: "Japan", nl: "Netherlands", sg: "Singapore", au: "Australia" }[r] || r.toUpperCase());
+    const getContrastColor = (r) => ["sg","au"].includes(r) ? "#1a1a1a" : "#fff";
+    const orderedRegions = ["de","fr","us","gb","ca","jp","nl","sg","au"];
+
+    function renderRegionSummary(nodes) {
+      const counts = {};
+      nodes.forEach(n => { counts[n.region] = (counts[n.region]||0) + 1; });
+      const totalSessions = nodes.reduce((s,n) => s + n.active_sessions, 0);
+      const html = orderedRegions.map(r => {
+        const rNodes = nodes.filter(n => n.region === r);
+        const sessions = rNodes.reduce((s,n) => s + n.active_sessions, 0);
+        const healthy = rNodes.filter(n => n.status === 'healthy').length;
+        const accent = regionColorVar(r);
+        const pct = totalSessions > 0 ? Math.round((sessions / totalSessions) * 100) : 0;
+        return `
+          <div class="kpi-card" style="--kpi-accent:${accent};--kpi-bg:${regionBg(r)};--kpi-border:${regionBorder(r)};cursor:pointer"
+               onclick="activeRegion='${r}';updatePill('region','${r}');renderNodes();savePreferences()">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+              <div style="display:flex;align-items:center;gap:6px">
+                <span style="width:6px;height:6px;border-radius:50%;background:${accent};box-shadow:0 0 4px ${accent}"></span>
+                <span style="font-size:.68rem;font-weight:700;color:${accent};text-transform:uppercase;letter-spacing:.03em">${regionName(r)}</span>
+              </div>
+              <span style="font-size:.9rem">${regionFlag(r)}</span>
+            </div>
+            <div style="display:flex;gap:12px;margin-bottom:6px">
+              <div>
+                <div style="font-size:1.2rem;font-weight:800;color:${accent}">${sessions}</div>
+                <div style="font-size:.58rem;color:rgba(255,255,255,0.2);text-transform:uppercase">Sessions</div>
+              </div>
+              <div>
+                <div style="font-size:1.2rem;font-weight:800;color:var(--green)">${healthy}</div>
+                <div style="font-size:.58rem;color:rgba(255,255,255,0.2);text-transform:uppercase">Healthy</div>
+              </div>
+            </div>
+            <div class="bar" style="height:4px"><div style="width:${pct}%;background:${accent};height:100%;border-radius:999px"></div></div>
+          </div>`;
+      }).join("");
+      document.getElementById("regionSummary").innerHTML = html || '<div class="empty">No regions</div>';
+      document.getElementById("nodeCount").textContent = `${nodes.length} nodes · ${totalSessions} sessions`;
+    }
+    const scoreColor = (score) => score <= 30 ? "var(--green)" : score <= 65 ? "var(--yellow)" : "var(--red)";
+    const loadColor = (pct) => pct < 50 ? "var(--green)" : pct < 80 ? "var(--yellow)" : "var(--red)";
+
+    function savePreferences() {
+      const prefs = {
+        search: el.searchInput.value,
+        region: activeRegion,
+        status: activeStatus,
+        sort: activeSort,
+        layout: document.body.getAttribute("data-layout") || "pulse",
+        selectedNodeId
+      };
+      localStorage.setItem(PREF_KEY, JSON.stringify(prefs));
+    }
+
+    function loadPreferences() {
+      try {
+        const raw = localStorage.getItem(PREF_KEY);
+        if (!raw) return;
+        const prefs = JSON.parse(raw);
+        el.searchInput.value = prefs.search || "";
+        if (prefs.region) { activeRegion = prefs.region; updatePill('region', activeRegion); }
+        if (prefs.status) { activeStatus = prefs.status; updatePill('status', activeStatus); }
+        if (prefs.sort) { activeSort = prefs.sort; updatePill('sort', activeSort); }
+        selectedNodeId = prefs.selectedNodeId || null;
+        const initialLayout = prefs.layout && LAYOUTS.includes(prefs.layout) ? prefs.layout : "pulse";
+        layoutIndex = LAYOUTS.indexOf(initialLayout);
+        setLayout(initialLayout);
+        updatePill('layout', initialLayout);
+      } catch { /* ignore */ }
+    }
+
+    function updatePill(group, value) {
+      const container = el[group + 'Pills'];
+      if (!container) return;
+      container.querySelectorAll('.pill-btn').forEach(b => {
+        const dataKey = 'data-' + group.replace('region','region').replace('status','status').replace('sort','sort').replace('layout','layout');
+        // Map group names to data attributes
+        const attr = b.getAttribute('data-region') !== null ? 'data-region' :
+                     b.getAttribute('data-status') !== null ? 'data-status' :
+                     b.getAttribute('data-sort') !== null ? 'data-sort' :
+                     b.getAttribute('data-layout') !== null ? 'data-layout' : '';
+        const isActive = b.getAttribute(attr) === value;
+        b.classList.toggle('active', isActive);
+      });
+    }
+
+    function riskScore(node) {
+      const q = qualityById.get(node.id);
+      const quality = q ? q.quality_score : 0;
+      const load = node.max_sessions > 0 ? (node.active_sessions / node.max_sessions) * 100 : 0;
+      const unhealthyPenalty = node.status === "healthy" ? 0 : 25;
+      return quality + (load * 0.5) + unhealthyPenalty;
+    }
+
+    function setLayout(name) {
+      document.body.setAttribute("data-layout", name);
+      el.layoutState.textContent = name;
+      savePreferences();
+    }
+
+    function rotateLayout() {
+      layoutIndex = (layoutIndex + 1) % LAYOUTS.length;
+      setLayout(LAYOUTS[layoutIndex]);
+    }
+
+    function ensureRegionOptions(nodes) {
+      const regions = [...new Set(nodes.map(n => n.region))].sort();
+      const current = activeRegion;
+      const html = '<button class="pill-btn" data-region="all" style="--active-pill-border:rgba(255,255,255,0.12);--active-pill-bg:rgba(255,255,255,0.04);--active-pill-color:#fff">All</button>' +
+        regions.map(r => `<button class="pill-btn" data-region="${r}" style="--active-pill-border:${regionBorder(r)};--active-pill-bg:${regionBg(r)};--active-pill-color:${regionColorVar(r)}">${regionName(r)}</button>`).join("");
+      el.regionPills.innerHTML = html;
+      // Restore active pill
+      const target = regions.includes(current) ? current : 'all';
+      activeRegion = target;
+      updatePill('region', target);
+    }
+
+    function renderKpis(nodes) {
+      const total = nodes.length;
+      const healthy = nodes.filter(n => n.status === "healthy").length;
+      const sessions = nodes.reduce((sum, n) => sum + n.active_sessions, 0);
+      const capacity = nodes.reduce((sum, n) => sum + n.max_sessions, 0);
+      const load = capacity > 0 ? Math.round((sessions / capacity) * 100) : 0;
+      const highRisk = nodes.filter(n => riskScore(n) >= 55).length;
+      const regions = [...new Set(nodes.map(n => n.region))];
+
+      const kpiCards = [
+        { label: 'Total Nodes', value: total, sub: 'registered in control plane', accent: 'var(--blue)', bg: 'rgba(82,160,255,0.05)', border: 'rgba(82,160,255,0.14)', dot: 'var(--blue)' },
+        { label: 'Healthy Nodes', value: healthy, sub: `${total - healthy} not healthy`, accent: 'var(--green)', bg: 'rgba(42,209,154,0.05)', border: 'rgba(42,209,154,0.14)', dot: 'var(--green)' },
+        { label: 'Active Sessions', value: sessions, sub: `of ${capacity.toLocaleString()} max`, accent: loadColor(load), bg: load < 50 ? 'rgba(42,209,154,0.05)' : load < 80 ? 'rgba(255,183,77,0.05)' : 'rgba(255,107,107,0.05)', border: load < 50 ? 'rgba(42,209,154,0.14)' : load < 80 ? 'rgba(255,183,77,0.14)' : 'rgba(255,107,107,0.14)', dot: loadColor(load) },
+        { label: 'Network Load', value: `${load}%`, sub: 'current utilization', accent: loadColor(load), bg: load < 50 ? 'rgba(42,209,154,0.05)' : load < 80 ? 'rgba(255,183,77,0.05)' : 'rgba(255,107,107,0.05)', border: load < 50 ? 'rgba(42,209,154,0.14)' : load < 80 ? 'rgba(255,183,77,0.14)' : 'rgba(255,107,107,0.14)', dot: loadColor(load) },
+        { label: 'High Risk Nodes', value: highRisk, sub: 'risk ≥ 55 composite', accent: highRisk ? 'var(--yellow)' : 'var(--green)', bg: highRisk ? 'rgba(255,183,77,0.05)' : 'rgba(42,209,154,0.05)', border: highRisk ? 'rgba(255,183,77,0.14)' : 'rgba(42,209,154,0.14)', dot: highRisk ? 'var(--yellow)' : 'var(--green)' },
+        { label: 'Regions Active', value: regions.length, sub: regions.map(r=>regionName(r)).join(", ") || 'none', accent: 'var(--cyan)', bg: 'rgba(59,213,255,0.05)', border: 'rgba(59,213,255,0.14)', dot: 'var(--cyan)' },
+      ];
+      el.kpiRow.innerHTML = kpiCards.map(k => `
+        <div class="kpi-card" style="--kpi-accent:${k.accent};--kpi-bg:${k.bg};--kpi-border:${k.border}">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+            <div style="display:flex;align-items:center;gap:6px">
+              <span style="width:6px;height:6px;border-radius:50%;background:${k.dot};box-shadow:0 0 4px ${k.dot}"></span>
+              <span style="font-size:.68rem;font-weight:700;color:${k.accent};text-transform:uppercase;letter-spacing:.03em">${k.label}</span>
+            </div>
+          </div>
+          <div class="kpi-value" style="color:${k.accent};font-size:2rem;line-height:1.1;margin-bottom:4px">${k.value}</div>
+          <div class="kpi-sub" style="font-size:.65rem;color:rgba(255,255,255,0.25);line-height:1.3">${k.sub}</div>
+        </div>
+      `).join("");
+      renderRegionSummary(allNodes);
+
+      const topRisk = [...nodes].sort((a, b) => riskScore(b) - riskScore(a))[0];
+      if (!topRisk) {
+        el.insightText.textContent = "No node data available yet.";
+        return;
+      }
+      const topRiskValue = Math.round(riskScore(topRisk));
+      const decision = topRiskValue >= 65
+        ? `Priority attention: ${topRisk.name} shows elevated risk score ${topRiskValue}. Consider reducing assignments or checking telemetry quality.`
+        : topRiskValue >= 40
+          ? `${topRisk.name} is currently the warmest node at risk ${topRiskValue}. Keep observing this region during traffic spikes.`
+          : `Fleet is stable. Highest node risk is ${topRiskValue} on ${topRisk.name}, which is within healthy operational range.`;
+      const insightColor = topRiskValue >= 65 ? 'var(--red)' : topRiskValue >= 40 ? 'var(--yellow)' : 'var(--green)';
+      el.insightCard.querySelector('.insight-title').innerHTML = `<span style="width:6px;height:6px;border-radius:50%;background:${insightColor};box-shadow:0 0 4px ${insightColor}"></span> Smart Insight`;
+      el.insightText.textContent = decision;
+    }
+
+    function filteredAndSortedNodes() {
+      const search = el.searchInput.value.trim().toLowerCase();
+
+      let list = [...allNodes].filter((n) => {
+        if (activeRegion !== "all" && n.region !== activeRegion) return false;
+        if (activeStatus !== "all" && n.status !== activeStatus) return false;
+        if (search) {
+          const hay = `${n.name} ${n.endpoint}`.toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        return true;
+      });
+
+      list.sort((a, b) => {
+        if (activeSort === "name") return a.name.localeCompare(b.name);
+        if (activeSort === "region") return a.region.localeCompare(b.region) || a.name.localeCompare(b.name);
+        if (activeSort === "load") {
+          const la = a.max_sessions > 0 ? a.active_sessions / a.max_sessions : 0;
+          const lb = b.max_sessions > 0 ? b.active_sessions / b.max_sessions : 0;
+          return lb - la;
+        }
+        return riskScore(b) - riskScore(a);
+      });
+      return list;
+    }
+
+    function renderNodes() {
+      const list = filteredAndSortedNodes();
+      if (!list.length) {
+        el.nodeGrid.innerHTML = '<div class="empty">No nodes match current filters.</div>';
+        renderNodeDetails();
+        return;
+      }
+      el.nodeGrid.innerHTML = list.map((n) => {
+        const q = qualityById.get(n.id);
+        const loadPct = n.max_sessions > 0 ? Math.round((n.active_sessions / n.max_sessions) * 100) : 0;
+        const score = q ? q.quality_score.toFixed(1) : "-";
+        const risk = Math.round(riskScore(n));
+        const selectedClass = selectedNodeId === n.id ? "selected" : "";
+        const rColor = regionColorVar(n.region);
+        return `
+          <div class="node-card ${n.status} ${selectedClass}" data-node-id="${n.id}"
+               style="--region-accent:${rColor};--region-accent-border:${regionBorder(n.region)};--region-bg:${regionBg(n.region)};--region-accent-glow:${regionGlow(n.region)}">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+              <div style="display:flex;align-items:center;gap:8px">
+                <span style="width:6px;height:6px;border-radius:50%;background:${n.status==='healthy'?'var(--green)':'var(--yellow)'};box-shadow:0 0 4px ${n.status==='healthy'?'rgba(42,209,154,0.4)':'rgba(255,183,77,0.4)'}"></span>
+                <span style="font-size:.72rem;font-weight:700;color:${rColor};text-transform:uppercase;letter-spacing:.03em">${regionName(n.region)}</span>
+              </div>
+              <span style="font-size:1rem">${regionFlag(n.region)}</span>
+            </div>
+            <div style="display:flex;gap:14px;margin-bottom:10px">
+              <div>
+                <div style="font-size:1.35rem;font-weight:800;color:${loadColor(loadPct)}">${n.active_sessions}</div>
+                <div style="font-size:.6rem;color:rgba(255,255,255,0.25);text-transform:uppercase;letter-spacing:.03em">Sessions</div>
+              </div>
+              <div>
+                <div style="font-size:1.35rem;font-weight:800;color:${scoreColor(Number(score)||0)}">${score}</div>
+                <div style="font-size:.6rem;color:rgba(255,255,255,0.25);text-transform:uppercase;letter-spacing:.03em">Quality</div>
+              </div>
+              <div>
+                <div style="font-size:1.35rem;font-weight:800;color:${scoreColor(risk)}">${risk}</div>
+                <div style="font-size:.6rem;color:rgba(255,255,255,0.25);text-transform:uppercase;letter-spacing:.03em">Risk</div>
+              </div>
+            </div>
+            <div class="node-endpoint" style="margin-bottom:10px">${n.endpoint}</div>
+            <div class="bar"><div style="width:${loadPct}%;background:${rColor}"></div></div>
+            <div class="card-actions"><button class="inspect-btn" data-node-id="${n.id}" style="border-color:${rColor};background:${rColor}1a;color:${rColor}">Inspect ${regionFlag(n.region)} Node</button></div>
+          </div>
+        `;
+      }).join("");
+      renderNodeDetails();
+    }
+
+    function pushHistory(nodes) {
+      const nowLabel = new Date().toLocaleTimeString();
+      nodes.forEach((node) => {
+        const quality = qualityById.get(node.id);
+        const loadPct = node.max_sessions > 0 ? Math.round((node.active_sessions / node.max_sessions) * 100) : 0;
+        const entry = {
+          t: nowLabel,
+          load: loadPct,
+          risk: Math.round(riskScore(node)),
+          latency: quality ? Number(quality.avg_latency_ms) : 0
+        };
+        const current = historyByNode.get(node.id) || [];
+        current.push(entry);
+        historyByNode.set(node.id, current.slice(-24));
+      });
+    }
+
+    function sparkline(history, key, maxY, color, unit, label) {
+      const values = history.map((item) => Number(item[key]) || 0);
+      if (!history.length) {
+        return '<svg class="spark" viewBox="0 0 100 20" preserveAspectRatio="none"></svg>';
+      }
+      if (values.length === 1) {
+        const y = Math.max(1, 19 - (Math.min(values[0], maxY) / maxY) * 18);
+        const only = history[0];
+        return `<svg class="spark" viewBox="0 0 100 20" preserveAspectRatio="none"><circle cx="50" cy="${y}" r="2" fill="${color}"><title>${only.t} - ${label}: ${values[0]}${unit}</title></circle></svg>`;
+      }
+      const circles = history.map((item, i) => {
+        const x = (i / (values.length - 1)) * 100;
+        const y = 19 - (Math.min(values[i], maxY) / maxY) * 18;
+        return `<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="1.8" fill="${color}"><title>${item.t} - ${label}: ${values[i]}${unit}</title></circle>`;
+      }).join("");
+      const points = values.map((value, i) => {
+        const x = (i / (values.length - 1)) * 100;
+        const y = 19 - (Math.min(value, maxY) / maxY) * 18;
+        return `${x.toFixed(2)},${y.toFixed(2)}`;
+      }).join(" ");
+      return `<svg class="spark" viewBox="0 0 100 20" preserveAspectRatio="none"><polyline fill="none" stroke="${color}" stroke-width="1.8" points="${points}"></polyline>${circles}</svg>`;
+    }
+
+    function trendAxis(history) {
+      if (!history.length) {
+        return '<div class="trend-axis"><span>start</span><span>end</span></div>';
+      }
+      const start = history[0].t;
+      const end = history[history.length - 1].t;
+      return `<div class="trend-axis"><span>${start}</span><span>${end}</span></div>`;
+    }
+
+    function recommendationFor(node, quality, risk, loadPct) {
+      if (node.status !== "healthy") {
+        return `Node status is ${node.status}. Pause new assignments and trigger a health diagnostic cycle.`;
+      }
+      if (risk >= 70) {
+        return "Composite risk is high. Shift traffic to lower-risk regions and watch packet loss trends for 5 minutes.";
+      }
+      if (quality && quality.avg_packet_loss_percent >= 5) {
+        return "Packet loss is elevated. Prioritize network path checks and lower this node's assignment weight.";
+      }
+      if (loadPct >= 80) {
+        return "Session load is high. Scale out nodes in this region or redirect new assignments.";
+      }
+      return "Node is operating within expected range. Keep normal assignment policy active.";
+    }
+
+    function renderNodeDetails() {
+      if (!selectedNodeId) {
+        el.detailPanel.innerHTML = `
+          <div class="detail-head">
+            <div class="detail-title">
+              <span style="width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,0.3)"></span>
+              Node Drill-down
+            </div>
+            <div class="detail-status" style="--d-accent:rgba(255,255,255,0.3)">No node selected</div>
+          </div>
+          <div class="detail-reco">Click a node card or Inspect button to view deeper metrics and recommendations.</div>
+        `;
+        return;
+      }
+
+      const node = allNodes.find((n) => n.id === selectedNodeId);
+      if (!node) {
+        selectedNodeId = null;
+        savePreferences();
+        renderNodeDetails();
+        return;
+      }
+
+      const quality = qualityById.get(node.id);
+      const history = historyByNode.get(node.id) || [];
+      const loadPct = node.max_sessions > 0 ? Math.round((node.active_sessions / node.max_sessions) * 100) : 0;
+      const risk = Math.round(riskScore(node));
+      const statusColor = scoreColor(risk);
+      const reco = recommendationFor(node, quality, risk, loadPct);
+      const latency = quality ? quality.avg_latency_ms : 0;
+
+      const rAccent = regionColorVar(node.region);
+      el.detailPanel.innerHTML = `
+        <div class="detail-head">
+          <div class="detail-title">
+            <span style="display:inline-flex;width:28px;height:28px;border-radius:8px;background:${rAccent};align-items:center;justify-content:center;font-size:10px;font-weight:800;color:${getContrastColor(node.region)};">${regionFlag(node.region)}</span>
+            <span style="color:${rAccent}">${regionName(node.region)}</span>
+            <span style="font-size:.7rem;color:rgba(255,255,255,0.35)">· ${node.name}</span>
+          </div>
+          <div class="detail-status" style="--d-accent:${scoreColor(risk)}">${node.status}</div>
+        </div>
+        <div class="detail-grid">
+          <div class="detail-kv"><div class="k">Region</div><div class="v" style="color:${rAccent}">${regionFlag(node.region)} ${node.region.toUpperCase()}</div></div>
+          <div class="detail-kv"><div class="k">Endpoint</div><div class="v" style="font-size:.78rem">${node.endpoint}</div></div>
+          <div class="detail-kv"><div class="k">Sessions</div><div class="v">${node.active_sessions} / ${node.max_sessions}</div></div>
+          <div class="detail-kv"><div class="k">Load</div><div class="v" style="color:${loadColor(loadPct)}">${loadPct}%</div></div>
+          <div class="detail-kv"><div class="k">Quality</div><div class="v" style="color:${rAccent}">${quality ? quality.quality_score.toFixed(1) : "-"}</div></div>
+          <div class="detail-kv"><div class="k">Risk</div><div class="v" style="color:${scoreColor(risk)}">${risk}</div></div>
+          <div class="detail-kv"><div class="k">Latency</div><div class="v">${quality ? quality.avg_latency_ms : 0}ms</div></div>
+          <div class="detail-kv"><div class="k">Packet Loss</div><div class="v">${quality ? quality.avg_packet_loss_percent : 0}%</div></div>
+          <div class="detail-kv"><div class="k">Samples</div><div class="v">${quality ? quality.sample_count : 0}</div></div>
+        </div>
+        <div class="trend-wrap">
+          <div class="trend-title">Recent Trend (last ${history.length || 0} refresh snapshots)</div>
+          <div class="trend-row">
+            <div class="trend-label">Risk</div>
+            <div class="trend-track">${sparkline(history, "risk", 100, "#ffb74d", "", "Risk")}${trendAxis(history)}</div>
+            <div class="trend-val">${risk}</div>
+          </div>
+          <div class="trend-row">
+            <div class="trend-label">Load</div>
+            <div class="trend-track">${sparkline(history, "load", 100, "#2ad19a", "%", "Load")}${trendAxis(history)}</div>
+            <div class="trend-val">${loadPct}%</div>
+          </div>
+          <div class="trend-row">
+            <div class="trend-label">Latency</div>
+            <div class="trend-track">${sparkline(history, "latency", 600, "#52a0ff", "ms", "Latency")}${trendAxis(history)}</div>
+            <div class="trend-val">${latency}ms</div>
+          </div>
+        </div>
+        <div class="detail-reco"><strong>Recommendation:</strong> ${reco}</div>
+      `;
+    }
+
+    function miniMetric(label, value, max, color, unit) {
+      const pct = Math.min(100, Math.round((value / max) * 100));
+      return `
+        <div class="mini">
+          <span>${label}</span>
+          <div class="mini-track"><div class="mini-fill" style="width:${pct}%;background:${color};height:100%;border-radius:999px"></div></div>
+          <span class="mini-val" style="color:${color}">${value}${unit}</span>
+        </div>
+      `;
+    }
+
+    function renderQuality(scores) {
+      if (!scores.length) {
+        el.qualityGrid.innerHTML = '<div class="empty">No quality telemetry yet. Submit POST /v1/telemetry/health to populate this section.</div>';
+        return;
+      }
+      el.qualityGrid.innerHTML = scores.map((q) => {
+        const r = q.region || (allNodes.find(n => n.id === q.node_id) || {}).region || '';
+        const accent = r ? regionColorVar(r) : 'var(--blue)';
+        const bg = r ? regionBg(r) : 'rgba(82,160,255,0.05)';
+        const border = r ? regionBorder(r) : 'rgba(82,160,255,0.14)';
+        const scoreVal = q.quality_score.toFixed(1);
+        const nodeInfo = allNodes.find(n => n.id === q.node_id);
+        const displayName = nodeInfo ? regionName(nodeInfo.region) : q.name;
+        return `
+        <div class="quality-card" style="--q-accent:${accent};--q-bg:${bg};--q-border:${border}">
+          <div class="q-head">
+            <div class="q-name">
+              <span style="width:6px;height:6px;border-radius:50%;background:${accent};box-shadow:0 0 4px ${accent}"></span>
+              ${displayName}
+            </div>
+            <div class="q-score">${scoreVal}</div>
+          </div>
+          ${miniMetric("Latency", q.avg_latency_ms, 600, accent, "ms")}
+          ${miniMetric("Pkt Loss", q.avg_packet_loss_percent, 100, accent, "%")}
+          ${miniMetric("Load", q.avg_load_percent, 100, accent, "%")}
+          <div class="row"><span class="k">Samples</span><span class="v">${q.sample_count}</span></div>
+          <div class="row"><span class="k">Endpoint</span><span class="v" style="font-size:11px">${q.endpoint}</span></div>
+        </div>
+      `}).join("");
+    }
+
+    function renderSupportMetrics(metrics) {
+      const avgMinutes = metrics.avg_resolution_seconds > 0 ? (metrics.avg_resolution_seconds / 60).toFixed(1) : "0.0";
+      el.supportMetrics.innerHTML = `
+        <div class="support-metric-card"><div class="label">Open Tickets</div><div class="value" style="color:var(--red)">${Math.round(metrics.open)}</div></div>
+        <div class="support-metric-card"><div class="label">Triaged Tickets</div><div class="value" style="color:var(--yellow)">${Math.round(metrics.triaged)}</div></div>
+        <div class="support-metric-card"><div class="label">Resolved Tickets</div><div class="value" style="color:var(--green)">${Math.round(metrics.resolved)}</div></div>
+        <div class="support-metric-card"><div class="label">Avg Resolution Time</div><div class="value" style="color:var(--cyan)">${avgMinutes}m</div></div>
+      `;
+    }
+
+    function renderSupportQueue(items) {
+      if (!items.length) {
+        el.supportQueueBody.innerHTML = '<tr><td colspan="5" class="empty">No support tickets in queue.</td></tr>';
+        return;
+      }
+
+      el.supportQueueBody.innerHTML = items.slice(0, 20).map((ticket) => {
+        const created = new Date(ticket.created_at).toLocaleString();
+        const user = ticket.email || ticket.user_id;
+        return `
+          <tr>
+            <td>${created}</td>
+            <td><strong>${ticket.subject}</strong><br/><span style="color:var(--muted)">${ticket.category}</span></td>
+            <td>${ticket.status}</td>
+            <td>${user}</td>
+            <td>
+              <div class="support-actions">
+                <button data-action="triaged" data-ticket-id="${ticket.id}">Mark Triaged</button>
+                <button data-action="resolved" data-ticket-id="${ticket.id}">Mark Resolved</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function updateSupportTicket(ticketId, status) {
+      const response = await fetch(`${BASE}/v1/support-queue/tickets/${ticketId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status })
+      });
+
+      if (!response.ok) {
+        const payload = await response.json().catch(() => ({}));
+        throw new Error(payload?.error?.message || payload?.detail || `HTTP ${response.status}`);
+      }
+    }
+
+    async function fetchSupportQueue() {
+      el.supportError.innerHTML = "";
+      try {
+        const [metricsResponse, ticketsResponse] = await Promise.all([
+          fetch(`${BASE}/v1/support-queue/metrics`),
+          fetch(`${BASE}/v1/support-queue/tickets?limit=100`)
+        ]);
+
+        if (!metricsResponse.ok) {
+          throw new Error(`metrics HTTP ${metricsResponse.status}`);
+        }
+        if (!ticketsResponse.ok) {
+          throw new Error(`tickets HTTP ${ticketsResponse.status}`);
+        }
+
+        const metrics = await metricsResponse.json();
+        supportQueue = await ticketsResponse.json();
+        renderSupportMetrics(metrics);
+        renderSupportQueue(supportQueue);
+      } catch (err) {
+        el.supportError.innerHTML = `<div class="error-box">Failed to load support queue: ${err.message}</div>`;
+        el.supportQueueBody.innerHTML = '<tr><td colspan="5" class="empty">Unable to fetch support queue.</td></tr>';
+      }
+    }
+
+    async function fetchAll() {
+      el.pulseDot.style.background = "var(--yellow)";
+      el.nodeError.innerHTML = "";
+      el.qualityError.innerHTML = "";
+
+      let nodes = [];
+      let quality = [];
+
+      try {
+        const r = await fetch(`${BASE}/v1/nodes`);
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        const data = await r.json();
+        nodes = data.nodes ?? [];
+      } catch (err) {
+        el.nodeError.innerHTML = `<div class="error-box">Failed to load nodes: ${err.message}</div>`;
+      }
+
+      try {
+        const r = await fetch(`${BASE}/v1/telemetry/nodes/quality`);
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        const data = await r.json();
+        quality = data.node_quality_scores ?? data.nodes ?? [];
+      } catch (err) {
+        el.qualityError.innerHTML = `<div class="error-box">Failed to load quality scores: ${err.message}</div>`;
+      }
+
+      allNodes = nodes;
+      qualityById = new Map(quality.map((q) => [q.node_id, q]));
+      pushHistory(allNodes);
+      if (selectedNodeId && !allNodes.some((n) => n.id === selectedNodeId)) {
+        selectedNodeId = null;
+      }
+
+      ensureRegionOptions(allNodes);
+      renderKpis(allNodes);
+      renderNodes();
+      renderQuality(quality);
+      savePreferences();
+
+      const now = new Date();
+      el.lastUpdate.textContent = `Updated: ${now.toLocaleTimeString()}`;
+      el.pulseDot.style.background = "var(--green)";
+    }
+
+    function wireEvents() {
+      el.searchInput.addEventListener("input", () => { renderNodes(); savePreferences(); });
+
+      // Pill button handlers
+      el.regionPills.addEventListener("click", (e) => {
+        const btn = e.target.closest('.pill-btn[data-region]');
+        if (!btn) return;
+        activeRegion = btn.dataset.region;
+        updatePill('region', activeRegion);
+        renderNodes();
+        savePreferences();
+      });
+      el.statusPills.addEventListener("click", (e) => {
+        const btn = e.target.closest('.pill-btn[data-status]');
+        if (!btn) return;
+        activeStatus = btn.dataset.status;
+        updatePill('status', activeStatus);
+        renderNodes();
+        savePreferences();
+      });
+      el.sortPills.addEventListener("click", (e) => {
+        const btn = e.target.closest('.pill-btn[data-sort]');
+        if (!btn) return;
+        activeSort = btn.dataset.sort;
+        updatePill('sort', activeSort);
+        renderNodes();
+        savePreferences();
+      });
+      el.layoutPills.addEventListener("click", (e) => {
+        const btn = e.target.closest('.pill-btn[data-layout]');
+        if (!btn) return;
+        const layout = btn.dataset.layout;
+        layoutIndex = LAYOUTS.indexOf(layout);
+        setLayout(layout);
+        updatePill('layout', layout);
+        savePreferences();
+      });
+
+      el.nodeGrid.addEventListener("click", (event) => {
+        const target = event.target;
+        const button = target.closest("button.inspect-btn");
+        const card = target.closest(".node-card");
+        const nodeId = button?.dataset.nodeId || card?.dataset.nodeId;
+        if (!nodeId) return;
+
+        selectedNodeId = nodeId;
+        savePreferences();
+        renderNodes();
+      });
+
+      el.supportQueueBody.addEventListener("click", async (event) => {
+        const target = event.target;
+        const button = target.closest("button[data-ticket-id]");
+        if (!button) return;
+
+        const ticketId = button.dataset.ticketId;
+        const action = button.dataset.action;
+        if (!ticketId || !action) return;
+
+        button.disabled = true;
+        try {
+          await updateSupportTicket(ticketId, action);
+          await fetchSupportQueue();
+        } catch (err) {
+          el.supportError.innerHTML = `<div class="error-box">Ticket update failed: ${err.message}</div>`;
+        } finally {
+          button.disabled = false;
+        }
+      });
+    }
+
+    loadPreferences();
+    wireEvents();
+    fetchAll();
+    fetchSupportQueue();
+    setInterval(fetchAll, 30000);
+    setInterval(fetchSupportQueue, 30000);
+  </script>
+</body>
+</html>

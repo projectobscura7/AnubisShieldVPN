@@ -1,0 +1,16 @@
+{
+  "nodes": {
+    "de": {
+      "private_key": "OO3ghA9zfB+SW7I7x3+bAQlEPRxlk8RoZE+6xJrc7UE=",
+      "public_key": "j3ZysqU40g8KNXR3wn2MBFG6EA/l4Hw1q87MrklrIxU="
+    },
+    "fr": {
+      "private_key": "mBIujxidUFnc+yDN6u+VXBwiNpJMe3dfIx21reAa0FI=",
+      "public_key": "6ROaTO4f8RXf2zFTSj0DR9cb9w5Yxfkt3IiHZPhFshw="
+    },
+    "us": {
+      "private_key": "ABK1aEaGrjYjltmVwqZa+h9uuoZZIBtQV9ZSSRg1fEM=",
+      "public_key": "0bkv5tbL8uEhEVTS/pQl5hgDBauTJGJNumhcRnFNjFI="
+    }
+  }
+}

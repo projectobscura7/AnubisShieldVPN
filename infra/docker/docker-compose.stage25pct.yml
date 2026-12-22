@@ -1,0 +1,19 @@
+# docker-compose.stage25pct.yml
+# Stage 25%: 2 replicas for higher throughput share.
+
+services:
+  api:
+    image: docker-api:${ANUBIS_IMAGE_TAG:-latest}
+    deploy:
+      replicas: 2
+    environment:
+      ANUBIS_ROLLOUT_STAGE: stage25pct
+      ANUBIS_ROLLOUT_PCT: "25"
+
+  control-plane:
+    image: docker-control-plane:${ANUBIS_IMAGE_TAG:-latest}
+    deploy:
+      replicas: 2
+    environment:
+      ANUBIS_ROLLOUT_STAGE: stage25pct
+      ANUBIS_ROLLOUT_PCT: "25"

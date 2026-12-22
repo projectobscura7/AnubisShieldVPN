@@ -1,0 +1,38 @@
+{
+  "de": {
+    "private_key": "AEfuEfm+d0Ws8n4WLZtzdgUzb+xhPiigrJOUMXX7ekY=",
+    "public_key": "9hUMyiJ/ouKjwVVvo0SNrXNqzQieya97538pcnLrzVo="
+  },
+  "fr": {
+    "private_key": "OHct/IFdDwh8JGpiKqns/LQjZ7XZvwphna6WvZafOms=",
+    "public_key": "OYlYK/3u23+x6yTGZZCKVjE01v2mKtmOy/9uRNXAZE0="
+  },
+  "us": {
+    "private_key": "+AMiyR1VvtOWHye8oiDD+f/LFg5dWFG/mBt58/uMNHs=",
+    "public_key": "8j9zB9hgG7i8GRukTxsKALtx94Oi7Z0L+IRIldm6MAc="
+  },
+  "gb": {
+    "private_key": "+K1vOftBQXyNKkB+//ezH83oOzIcL/8fDT+7lK21imI=",
+    "public_key": "H9sDVlrprzQWqnVKzfE7SOHYkvLFOJ5/ph9w1gmnQTA="
+  },
+  "ca": {
+    "private_key": "QG5jb5qUt5/1Ub3pIgrnQbRAaiHaCpMdyp1ixl6U02s=",
+    "public_key": "o0Ca0QBkHbMSA+79vf3RS6SkO94yVT0CXMHFxvEogBM="
+  },
+  "jp": {
+    "private_key": "UAd7520PeVCL1aWv8Xi4lLZmyzj+hTLJLc6+XC2uXVc=",
+    "public_key": "Rn0wpDyQ7VnFdkWzk8DjD4a/e7MXA8B9ylynTTR4zBE="
+  },
+  "nl": {
+    "private_key": "SFzoHoHb3jlUs+sa7K5NOeiP5/mnP6dq0CxZhxwmy10=",
+    "public_key": "v6B8pFft+bT5CT1WOUR1FuukD+vU7xDKwCY0r9z9kwU="
+  },
+  "sg": {
+    "private_key": "8HVgDKUz2W0V1pZkG9seWP/graaT6dAOQ42reDpRllU=",
+    "public_key": "DnhUplL8lMeeze79i04c0/PKcutDP7vZbe3AEz0eEDE="
+  },
+  "au": {
+    "private_key": "OGEbG1icZLgdLZhUSAUm47l8Rukv5vUCN+tecBaBhlw=",
+    "public_key": "8qbCN5mkQQD5Gv2/FK2oxEVH8UulKT4SKXS72+XkNHc="
+  }
+}

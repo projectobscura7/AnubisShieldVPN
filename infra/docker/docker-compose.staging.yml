@@ -1,0 +1,46 @@
+services:
+  api:
+    restart: unless-stopped
+    env_file:
+      - ./env/api.staging.env
+    environment:
+      ANUBIS_POSTGRES_PASSWORD: ${ANUBIS_POSTGRES_PASSWORD}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  control-plane:
+    restart: unless-stopped
+    env_file:
+      - ./env/control-plane.staging.env
+    environment:
+      ANUBIS_POSTGRES_PASSWORD: ${ANUBIS_POSTGRES_PASSWORD}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  postgres:
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${ANUBIS_POSTGRES_DB:-anubis}
+      POSTGRES_USER: ${ANUBIS_POSTGRES_USER:-anubis}
+      POSTGRES_PASSWORD: ${ANUBIS_POSTGRES_PASSWORD}
+    ports: []
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${ANUBIS_POSTGRES_USER:-anubis} -d ${ANUBIS_POSTGRES_DB:-anubis}"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  redis:
+    restart: unless-stopped
+    ports: []
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 6

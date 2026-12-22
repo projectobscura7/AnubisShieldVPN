@@ -1,0 +1,263 @@
+groups:
+  - name: anubis_api_alerts
+    interval: 30s
+    rules:
+      # API Service Down
+      - alert: ServiceDown
+        expr: up{job="api"} == 0
+        for: 2m
+        labels:
+          severity: critical
+          service: api
+        annotations:
+          summary: "API service is down"
+          description: "API service at {{ $labels.instance }} has been unreachable for 2 minutes"
+      
+      # API High Latency
+      - alert: HighLatency
+        expr: |
+          histogram_quantile(0.95, http_request_duration_seconds_bucket{job="api"}) > 2
+        for: 5m
+        labels:
+          severity: warning
+          service: api
+        annotations:
+          summary: "API p95 latency exceeds 2s"
+          description: |
+            P95 latency is {{ $value }}s
+            Check database performance or query patterns
+      
+      # API Request Error Rate
+      - alert: HighErrorRate
+        expr: |
+          (
+            sum(rate(http_requests_total{job="api", status=~"5.."}[5m]))
+            /
+            sum(rate(http_requests_total{job="api"}[5m]))
+          ) > 0.05
+        for: 5m
+        labels:
+          severity: critical
+          service: api
+        annotations:
+          summary: "API error rate exceeds 5%"
+          description: |
+            Error rate is {{ $value | humanizePercentage }}
+            Check logs: docker logs anubis-api-1
+
+  - name: anubis_database_alerts
+    interval: 30s
+    rules:
+      # Database Down
+      - alert: DatabaseDown
+        expr: up{job="postgres"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: database
+        annotations:
+          summary: "PostgreSQL database is down"
+          description: "Database at {{ $labels.instance }} is unreachable"
+      
+      # Database Connection Pool Exhausted
+      - alert: ConnectionPoolExhausted
+        expr: |
+          sum(pg_stat_activity_count{state="active"}) / max(pg_settings_max_connections) > 0.8
+        for: 3m
+        labels:
+          severity: warning
+          service: database
+        annotations:
+          summary: "Database connection pool >80% utilization"
+          description: |
+            Active connections: {{ $value | humanize }}
+            Consider increasing max_connections or reducing client connections
+      
+      # Slow Queries
+      - alert: SlowQueries
+        expr: |
+          pg_stat_statements_mean_exec_time_seconds > 1
+        for: 5m
+        labels:
+          severity: warning
+          service: database
+        annotations:
+          summary: "Slow queries detected in database"
+          description: |
+            Average query time: {{ $value }}s
+            Check slow query log for details
+      
+      # Database High CPU
+      - alert: HighDatabaseCPU
+        expr: |
+          rate(process_cpu_seconds_total{job="postgres"}[5m]) > 0.8
+        for: 5m
+        labels:
+          severity: warning
+          service: database
+        annotations:
+          summary: "PostgreSQL CPU usage is high"
+          description: |
+            CPU usage: {{ $value | humanizePercentage }}
+            Investigate slow queries or missing indexes
+
+  - name: anubis_telemetry_alerts
+    interval: 30s
+    rules:
+      # High Packet Loss Detected
+      - alert: HighPacketLoss
+        expr: |
+          avg(node_quality_score_packet_loss_percent{region!=""}) > 5
+        for: 10m
+        labels:
+          severity: warning
+          service: wireguard
+        annotations:
+          summary: "High packet loss in region {{ $labels.region }}"
+          description: |
+            Packet loss: {{ $value }}%
+            Users may experience unreliable connections
+            Consider failover to alternate region
+      
+      # Critical Packet Loss
+      - alert: CriticalPacketLoss
+        expr: |
+          avg(node_quality_score_packet_loss_percent{region!=""}) > 10
+        for: 5m
+        labels:
+          severity: critical
+          service: wireguard
+        annotations:
+          summary: "Critical packet loss in {{ $labels.region }}"
+          description: |
+            Packet loss: {{ $value }}%
+            Users experiencing significant degradation
+            Page on-call engineer
+      
+      # Node Latency High
+      - alert: HighNodeLatency
+        expr: |
+          avg(node_quality_score_latency_ms{region!=""}) > 500
+        for: 5m
+        labels:
+          severity: warning
+          service: wireguard
+        annotations:
+          summary: "High latency on node in {{ $labels.region }}"
+          description: |
+            Latency: {{ $value }}ms
+            Network path issue or node CPU high
+      
+      # Node Load High
+      - alert: HighNodeLoad
+        expr: |
+          avg(node_quality_score_load_percent{region!=""}) > 80
+        for: 5m
+        labels:
+          severity: warning
+          service: wireguard
+        annotations:
+          summary: "Node load is high in {{ $labels.region }}"
+          description: |
+            Load: {{ $value }}%
+            May need to scale or migrate connections
+
+  - name: anubis_system_alerts
+    interval: 30s
+    rules:
+      # Disk Usage High
+      - alert: DiskUsageHigh
+        expr: |
+          (1 - (node_filesystem_avail_bytes{device!~"tmpfs|fuse.lxcfs|squashfs|vfat"} / node_filesystem_size_bytes)) > 0.85
+        for: 5m
+        labels:
+          severity: warning
+          service: system
+        annotations:
+          summary: "Disk usage is high on {{ $labels.instance }}"
+          description: |
+            Disk usage: {{ $value | humanizePercentage }}
+            May need to clean up or add storage
+      
+      # Disk Usage Critical
+      - alert: DiskUsageCritical
+        expr: |
+          (1 - (node_filesystem_avail_bytes{device!~"tmpfs|fuse.lxcfs|squashfs|vfat"} / node_filesystem_size_bytes)) > 0.95
+        for: 1m
+        labels:
+          severity: critical
+          service: system
+        annotations:
+          summary: "CRITICAL: Disk nearly full on {{ $labels.instance }}"
+          description: |
+            Disk usage: {{ $value | humanizePercentage }}
+            Immediate action required to prevent data loss
+      
+      # Memory Usage High
+      - alert: HighMemoryUsage
+        expr: |
+          (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) > 0.85
+        for: 5m
+        labels:
+          severity: warning
+          service: system
+        annotations:
+          summary: "Memory usage is high on {{ $labels.instance }}"
+          description: |
+            Memory usage: {{ $value | humanizePercentage }}
+            May cause OOM kills of services
+
+  - name: anubis_sla_alerts
+    interval: 60s
+    rules:
+      # Monthly SLA Target (99.5%)
+      - alert: SLAAtRisk
+        expr: |
+          (
+            sum(rate(http_requests_total{job="api", status=~"[25].."}[30d]))
+            /
+            sum(rate(http_requests_total{job="api"}[30d]))
+          ) < 0.995
+        for: 10m
+        labels:
+          severity: critical
+          service: sla
+        annotations:
+          summary: "Monthly SLA target at risk"
+          description: |
+            30-day availability: {{ $value | humanizePercentage }}
+            Current SLA: 99.5%
+            Incident review and RCA required
+
+  - name: anubis_security_alerts
+    interval: 30s
+    rules:
+      # Failed Auth Spike
+      - alert: FailedAuthSpike
+        expr: |
+          rate(auth_failed_total{reason!="invalid_token"}[5m]) > 10
+        for: 2m
+        labels:
+          severity: warning
+          service: security
+        annotations:
+          summary: "Spike in failed authentication attempts"
+          description: |
+            Failed attempts: {{ $value | humanize }}/sec
+            May indicate brute force or configuration issue
+            Check audit logs for patterns
+      
+      # Rate Limit Exceeded
+      - alert: RateLimitExceeded
+        expr: |
+          rate(rate_limit_exceeded_total[5m]) > 100
+        for: 5m
+        labels:
+          severity: warning
+          service: security
+        annotations:
+          summary: "Rate limiting triggered frequently"
+          description: |
+            Rate limited requests: {{ $value | humanize }}/sec
+            May indicate legitimate traffic spike or attack
+            Check source IPs in logs

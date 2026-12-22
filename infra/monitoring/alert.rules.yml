@@ -1,0 +1,88 @@
+groups:
+  - name: anubis-service-alerts
+    rules:
+      - alert: ApiServiceDown
+        expr: up{job="api"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "API service is down"
+          description: "API has not been reachable for 2 minutes."
+
+      - alert: ControlPlaneServiceDown
+        expr: up{job="control_plane"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Control-plane service is down"
+          description: "Control-plane has not been reachable for 2 minutes."
+
+      - alert: ApiHigh5xxRate
+        expr: |
+          sum(rate(anubis_api_http_requests_total{status=~"5.."}[5m]))
+            / clamp_min(sum(rate(anubis_api_http_requests_total[5m])), 0.001) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "API high 5xx error ratio"
+          description: "API 5xx ratio exceeded 5% for at least 5 minutes."
+
+      - alert: ControlPlaneHigh5xxRate
+        expr: |
+          sum(rate(anubis_control_plane_http_requests_total{status=~"5.."}[5m]))
+            / clamp_min(sum(rate(anubis_control_plane_http_requests_total[5m])), 0.001) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Control-plane high 5xx error ratio"
+          description: "Control-plane 5xx ratio exceeded 5% for at least 5 minutes."
+
+      - alert: SupportQueueBacklogWarning
+        expr: anubis_support_tickets_status_total{status="open"} > 25
+        for: 10m
+        labels:
+          severity: warning
+          service: support
+          team: support_ops
+        annotations:
+          summary: "Support queue backlog is growing"
+          description: "Open support tickets stayed above 25 for 10 minutes."
+
+      - alert: SupportQueueBacklogCritical
+        expr: anubis_support_tickets_status_total{status="open"} > 75
+        for: 5m
+        labels:
+          severity: critical
+          service: support
+          team: support_ops
+        annotations:
+          summary: "Support queue backlog is critical"
+          description: "Open support tickets stayed above 75 for 5 minutes."
+
+      - alert: SupportResolutionSlaBreach
+        expr: |
+          rate(anubis_support_tickets_resolution_seconds_sum[1h])
+            / clamp_min(rate(anubis_support_tickets_resolution_seconds_count[1h]), 0.001) > 86400
+        for: 30m
+        labels:
+          severity: warning
+          service: support
+          team: support_ops
+        annotations:
+          summary: "Support resolution SLA at risk"
+          description: "Average support ticket resolution time exceeded 24 hours over the last hour."
+
+      - alert: SupportQueueRapidGrowth
+        expr: delta(anubis_support_tickets_status_total{status="open"}[30m]) > 10
+        for: 10m
+        labels:
+          severity: warning
+          service: support
+          team: support_ops
+        annotations:
+          summary: "Support queue growing rapidly"
+          description: "Open support tickets increased by more than 10 within 30 minutes."

@@ -1,0 +1,19 @@
+# docker-compose.stage50pct.yml
+# Stage 50%: 3 replicas — half of projected peak load capacity.
+
+services:
+  api:
+    image: docker-api:${ANUBIS_IMAGE_TAG:-latest}
+    deploy:
+      replicas: 3
+    environment:
+      ANUBIS_ROLLOUT_STAGE: stage50pct
+      ANUBIS_ROLLOUT_PCT: "50"
+
+  control-plane:
+    image: docker-control-plane:${ANUBIS_IMAGE_TAG:-latest}
+    deploy:
+      replicas: 3
+    environment:
+      ANUBIS_ROLLOUT_STAGE: stage50pct
+      ANUBIS_ROLLOUT_PCT: "50"

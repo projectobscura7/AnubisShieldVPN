@@ -1,0 +1,20 @@
+# docker-compose.full.yml
+# Full rollout (100%): maximum replicas, stable production configuration.
+# Applied on top of docker-compose.yml and docker-compose.staging.yml.
+
+services:
+  api:
+    image: docker-api:${ANUBIS_IMAGE_TAG:-latest}
+    deploy:
+      replicas: 4
+    environment:
+      ANUBIS_ROLLOUT_STAGE: full
+      ANUBIS_ROLLOUT_PCT: "100"
+
+  control-plane:
+    image: docker-control-plane:${ANUBIS_IMAGE_TAG:-latest}
+    deploy:
+      replicas: 4
+    environment:
+      ANUBIS_ROLLOUT_STAGE: full
+      ANUBIS_ROLLOUT_PCT: "100"

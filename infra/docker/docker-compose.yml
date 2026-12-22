@@ -1,0 +1,40 @@
+services:
+  api:
+    build:
+      context: ../../backend/api
+    container_name: anubis-api
+    ports:
+      - "8000:8000"
+    depends_on:
+      - postgres
+      - redis
+
+  control-plane:
+    build:
+      context: ../../backend/control-plane
+    container_name: anubis-control-plane
+    ports:
+      - "8010:8010"
+    depends_on:
+      - redis
+
+  postgres:
+    image: postgres:16
+    container_name: anubis-postgres
+    environment:
+      POSTGRES_DB: anubis
+      POSTGRES_USER: anubis
+      POSTGRES_PASSWORD: anubis
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7
+    container_name: anubis-redis
+    ports:
+      - "6379:6379"
+
+volumes:
+  pg_data:

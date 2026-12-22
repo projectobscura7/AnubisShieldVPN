@@ -1,0 +1,19 @@
+# docker-compose.stage5pct.yml
+# Stage 5%: 1 replica with stage label.
+
+services:
+  api:
+    image: docker-api:${ANUBIS_IMAGE_TAG:-latest}
+    deploy:
+      replicas: 1
+    environment:
+      ANUBIS_ROLLOUT_STAGE: stage5pct
+      ANUBIS_ROLLOUT_PCT: "5"
+
+  control-plane:
+    image: docker-control-plane:${ANUBIS_IMAGE_TAG:-latest}
+    deploy:
+      replicas: 1
+    environment:
+      ANUBIS_ROLLOUT_STAGE: stage5pct
+      ANUBIS_ROLLOUT_PCT: "5"
