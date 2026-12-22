@@ -10,13 +10,13 @@ prometheus-client==0.20.0
 cryptography==41.0.7
 
 # OpenTelemetry
-opentelemetry-api==1.24.0
-opentelemetry-sdk==1.24.0
-opentelemetry-instrumentation-fastapi==0.45b0
-opentelemetry-instrumentation-sqlalchemy==0.45b0
-opentelemetry-instrumentation-httpx==0.45b0
-opentelemetry-instrumentation-asgi==0.45b0
-opentelemetry-exporter-otlp==1.24.0
+opentelemetry-api==1.46.2
+opentelemetry-sdk==1.46.2
+opentelemetry-instrumentation-fastapi==0.67b2
+opentelemetry-instrumentation-sqlalchemy==0.67b2
+opentelemetry-instrumentation-httpx==0.67b2
+opentelemetry-instrumentation-asgi==0.67b2
+opentelemetry-exporter-otlp==1.46.2
 # opentelemetry-exporter-prometheus==0.56b0  # Version conflict with OTel SDK 1.24.0
 
 pytest==8.3.5
